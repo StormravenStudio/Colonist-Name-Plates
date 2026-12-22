@@ -21,7 +21,10 @@ Settled by the dev side:
 - Q: Does an away colonist's sign react if they die or are lost while away? → A: Yes, it goes blank, the same as at home.
 - Q: Can babies and children of the colony be assigned? → A: Yes, they are colonists; a skill they can't do shows a dash.
 
-Waiting for the customer (questions 8 and 9 in the idea's `questions.md`): how to reach a sign that already has a colonist, and the size of the floor marking. The defaults under Assumptions apply until she answers.
+Answered by the customer:
+
+- Q: How does the player reach a sign that already has a colonist, to change or remove it? → A: The first click selects the colonist; clicking the same sign again selects the sign itself. A quick double-click still just selects the colonist.
+- Q: How big is the floor marking? → A: Two tiles wide and one tile high.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -240,11 +243,6 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 - **SC-007**: The game loads with the mod, and a save with signs loads again, with no errors in the log.
 
 ## Assumptions
-
-**For the customer to confirm** (not in the PRD; the spec uses the default until she answers)
-
-- **Getting to a sign that already has a colonist**: since a click selects the colonist, a second click selects the sign itself, to change or remove it (User Story 1, scenario 10).
-- **Size of the floor marking**: two tiles wide and one tile high, so a name and a skill both fit at a readable size.
 
 **Decided by the dev side**, where the PRD leaves it open or says "we decide"
 
