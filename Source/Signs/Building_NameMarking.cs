@@ -66,8 +66,10 @@ namespace ColonistNamePlates
 
         // A gravship that lands turned also turns what it carries, rotatable or not, which would
         // leave the marking one wide and two high under level writing. It goes back to two wide on
-        // the first place at or beside its turned tiles that is free. With none free it stays on
-        // the western one, so that the assignment is never lost without a word.
+        // the first place at or beside its turned tiles that is free. A place holding another
+        // marking is never free, as finishing this one there would remove that one. With none free
+        // it takes the first of those places without another marking, whatever else is there. Only
+        // when every place holds one does it replace a marking, as a newly built one would.
         private void LayLevel(Map map)
         {
             CellRect turned = GenAdj.OccupiedRect(Position, Rotation, def.size);
@@ -90,16 +92,26 @@ namespace ColonistNamePlates
             }
 
             var placeWorker = new PlaceWorker_NameMarking();
-            IntVec3 chosen = origins[0];
+            IntVec3? free = null;
+            IntVec3? unmarked = null;
             foreach (IntVec3 origin in origins)
             {
+                if (!GenAdj.OccupiedRect(origin, Rot4.North, def.size).InBounds(map)
+                    || HoldsOtherMarking(origin, map))
+                {
+                    continue;
+                }
+
                 if (Fits(origin, map, placeWorker))
                 {
-                    chosen = origin;
+                    free = origin;
                     break;
                 }
+
+                unmarked = unmarked ?? origin;
             }
 
+            IntVec3 chosen = free ?? unmarked ?? origins[0];
             if (!GenAdj.OccupiedRect(chosen, Rot4.North, def.size).InBounds(map))
             {
                 chosen += IntVec3.West;
@@ -109,10 +121,27 @@ namespace ColonistNamePlates
             Position = chosen;
         }
 
+        private bool HoldsOtherMarking(IntVec3 origin, Map map)
+        {
+            foreach (IntVec3 cell in GenAdj.OccupiedRect(origin, Rot4.North, def.size))
+            {
+                List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    if (things[i] != this && things[i] is Building_NameMarking)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Only asked about places inside the map.
         private bool Fits(IntVec3 origin, Map map, PlaceWorker placeWorker)
         {
-            return GenAdj.OccupiedRect(origin, Rot4.North, def.size).InBounds(map)
-                && GenConstruct.CanBuildOnTerrain(def, origin, map, Rot4.North)
+            return GenConstruct.CanBuildOnTerrain(def, origin, map, Rot4.North)
                 && placeWorker.AllowsPlacing(def, origin, Rot4.North, map, this, this).Accepted;
         }
 
@@ -186,7 +215,7 @@ namespace ColonistNamePlates
         public override void DrawGUIOverlay()
         {
             base.DrawGUIOverlay();
-            SignPainter.Paint(sign, BoardRect, SignConstants.MarkingMaxWidthTiles,
+            SignPainter.Paint(sign, BoardRect, sign.MaxWidthTiles,
                 PawnStandsOnIt() ? SignConstants.PawnFadeAlpha : 1f);
         }
 

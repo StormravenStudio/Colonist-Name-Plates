@@ -155,8 +155,8 @@ namespace ColonistNamePlates
         private Func<string> tipGetter;
 
         /// <summary><see cref="TipText"/> for the game to ask for only when it shows the
-        /// tooltip.</summary>
-        internal Func<string> TipGetter => tipGetter ?? (tipGetter = () => TipText);
+        /// tooltip. Empty, never null, if the sign has been blanked by then.</summary>
+        internal Func<string> TipGetter => tipGetter ?? (tipGetter = () => TipText ?? string.Empty);
 
         /// <summary>The hover tooltip, or null for a blank sign.</summary>
         public string TipText

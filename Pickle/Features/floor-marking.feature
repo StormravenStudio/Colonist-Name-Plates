@@ -75,6 +75,19 @@ Feature: Colonist Name Plates - the floor marking
     And the cell (101, 100) holds a "CNP_NameMarking"
     And the cell (100, 99) holds no "CNP_NameMarking"
 
+  # Regression (code review): laying a turned marking two wide must not take another's tiles, which
+  # would remove it. "M" takes (100..101, 100), so "N" goes to its other turned tile, (101..102, 99).
+  @us3 @edge @master-save
+  Scenario: Edge - two markings set down turned side by side both survive
+    When a name marking "M" is set down turned east at (100, 100)
+    And I assign "Ada" to sign "M"
+    And a name marking "N" is set down turned east at (101, 100)
+    Then the cell (100, 100) holds a "CNP_NameMarking"
+    And the cell (101, 100) holds a "CNP_NameMarking"
+    And the cell (101, 99) holds a "CNP_NameMarking"
+    And the cell (102, 99) holds a "CNP_NameMarking"
+    And sign "M" is assigned to "Ada"
+
   # ---------------------------------------------------------------------------------------------
   # Walking over it
   # ---------------------------------------------------------------------------------------------
