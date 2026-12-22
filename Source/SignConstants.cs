@@ -13,6 +13,9 @@ namespace ColonistNamePlates
         /// <summary>Text scales with zoom but never goes below this size (research R8).</summary>
         public const int SmallestFontPixels = 10;
 
+        /// <summary>Height of the name's font as a share of a tile, before the smallest size.</summary>
+        public const float NameFontTiles = 0.32f;
+
         /// <summary>Opacity of a marking's contents while a pawn stands on it (research R7).</summary>
         public const float PawnFadeAlpha = 0.3f;
 

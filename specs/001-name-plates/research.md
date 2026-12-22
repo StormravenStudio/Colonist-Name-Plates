@@ -1,7 +1,42 @@
 # Research: Colonist Name Plates
 
-Checked against the RimWorld 1.7.5041 game code and Core Defs. Nothing here has been run in game
-yet; points that need that are marked **check in game**.
+Checked against the RimWorld 1.7.5041 game code and Core Defs. Points that need the running game are
+marked **check in game**; their results are in the first section.
+
+## Results of the in-game check (T011)
+
+Run on RimWorld 1.7.5041, which runs on the game's new engine (Waylith, .NET 10) with a stand-in for
+Unity. The desktop was locked, so the engine dispatched no `OnGUI` (0 calls over 31 frames) and
+screenshots came out blank. The probe therefore called the game's own `UIRootOnGUI` with events it
+made, and rendered the game camera into a texture. The probe code was temporary and is not committed.
+
+| Risk | Result |
+|---|---|
+| R1, the click arrives before the selector acts | **Holds** (hand-made events, real game methods; a real mouse is still manual check M1) |
+| R2, board above walls in four directions, bench keeps its clicks | **Holds**, with one finding: back-to-back signs on an up-down wall overlap |
+| R8, a name reads at camera size 24 | **Not checked**: no picture of the text could be taken. Needs a run with the desktop unlocked |
+
+**R1.** `MapComponentOnGUI` runs before `Selector.SelectorOnGUI` for both mouse-down and mouse-up.
+On a wall sign's board, the game alone selects the wall. With a throwaway handler that set
+`dragBox.active = false` on the mouse-up, only the colonist was selected. The second mouse-down of a
+double-click also reaches the map component first, unused, with `clickCount == 2`.
+
+The selector tests the mouse-up with `Event.current.rawType`, not `type`. The click handler (T015)
+must do the same, or it can disagree with the selector about which events are mouse-ups.
+
+**R2.** Camera renders show the board on top of the wall for north, south, east and west. Clicking a
+bench or chair on a sign's own tile selects the bench or chair; an empty sign tile gives the sign.
+
+Finding: a sign east of (124, z) and one west of (126, z) hang on the same wall tile, and their boards
+cover 0.66 of a tile in common (east spans x 124.97 to 125.83, west 125.17 to 126.03). One hides the
+other, their names would be painted over each other, and a click on the shared part goes to
+whichever is found first. Signs back to back on a left-right wall each get their own half and do not
+overlap. **Needs a decision** (spec User Story 1 scenario 3, and User Story 5).
+
+**R8, numbers only** (1920x1080, taken from `DrawnContents`): at camera size 24 a tile is 22 pixels,
+the font is 10, a wall board is about 20 pixels wide, and the painted widths are 23 for "Ada", 28 for
+"Bram" and 36 for "Sparks". So even short names are slightly wider than a wall board at the starting
+zoom and get the dark backing. Whether they read well has not been seen.
 
 ## R1. Clicking a sign
 

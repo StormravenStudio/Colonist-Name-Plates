@@ -24,12 +24,12 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Goal**: both signs can be built and the three unproven points in R12 are settled. Nothing else starts before this is done.
 
-- [ ] T007 Create both defs from contracts/defs-and-text.md in `Defs/ThingDefs_Buildings/NameSigns.xml`, with `Source/SignDefOf.cs` and board rectangles per direction in `Source/Signs/SignExtension.cs`
-- [ ] T008 Create `Source/Signs/CompNameSign.cs`: subclass of `CompAssignableToPawn` with candidates, replace on assign, no unassign on despawn or map swap (R3); implements `Sign.Colonist` as defined in data-model.md
-- [ ] T009 Create `Source/Signs/Building_NameSign.cs` and `Source/Signs/Building_NameMarking.cs`, registering with `Source/Map/MapComponent_NameSigns.cs` on spawn and despawn; `BoardRect` from the extension. The map component already refreshes contents every 30 ticks here, since names and levels depend on it before T035 adds the states
-- [ ] T010 Create first versions of `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`: name only, font scaled by zoom, smallest size, growth past the board (R7, R8), and `DrawnContents` for the tests (contracts/test-hooks.md)
+- [x] T007 Create both defs from contracts/defs-and-text.md in `Defs/ThingDefs_Buildings/NameSigns.xml`, with `Source/SignDefOf.cs` and board rectangles per direction in `Source/Signs/SignExtension.cs`
+- [x] T008 Create `Source/Signs/CompNameSign.cs`: subclass of `CompAssignableToPawn` with candidates, replace on assign, no unassign on despawn or map swap (R3); implements `Sign.Colonist` as defined in data-model.md
+- [x] T009 Create `Source/Signs/Building_NameSign.cs` and `Source/Signs/Building_NameMarking.cs`, registering with `Source/Map/MapComponent_NameSigns.cs` on spawn and despawn; `BoardRect` from the extension. The map component already refreshes contents every 30 ticks here, since names and levels depend on it before T035 adds the states
+- [x] T010 Create first versions of `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`: name only, font scaled by zoom, smallest size, growth past the board (R7, R8), and `DrawnContents` for the tests (contracts/test-hooks.md)
 - [ ] T011 Settle the risks in game and write the results into research.md: the click arrives before the selector acts (R1); the board is above walls in all four directions while a bench on the same tile still gets its own clicks (R2); a name reads at camera size 24 (R8). If one fails, stop and update the plan
-- [ ] T012 `loads-cleanly` passes with the base game only and with all DLCs
+- [x] T012 `loads-cleanly` passes with the base game only and with all DLCs
 
 **Checkpoint**: push the branch, open the draft PR.
 
