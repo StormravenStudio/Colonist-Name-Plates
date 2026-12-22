@@ -1,0 +1,248 @@
+# Feature Specification: Colonist Name Plates
+
+**Feature Branch**: `001-name-plates`
+
+**Created**: 2026-12-21
+
+**Status**: Draft
+
+**Input**: `docs/PRD.md` (Approved by the customer on 2026-12-21): signs you assign to a colonist, as a hanging wall sign or a floor marking, that show their name and optionally one skill, and select that colonist when clicked without moving the camera.
+
+In this document, "sign" means either version. "Wall sign" and "floor marking" mean that version only. "Colonist" includes slaves unless it says otherwise.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Hang a sign, assign a colonist, click to select them (Priority: P1)
+
+The player hangs a wooden sign on the workshop wall above a bench, picks their best crafter from a list, and the sign shows that colonist's name. From then on, one click on the sign selects the crafter, ready for orders, and the view stays where it was.
+
+**Why this priority**: This is the reason the mod exists. With only this story, the player can already find a colonist in one click.
+
+**Independent Test**: Build one wall sign in a new colony, assign a colonist, move the view so the colonist is off screen, click the sign, and check who is selected and that the view didn't move.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new colony with no research done, **When** the player opens the Furniture tab of the build menu, **Then** the name sign is available and costs 5 wood.
+2. **Given** a wall running left-right, **When** a name sign is built on it, **Then** the sign hangs on the wall with its board facing the player, and the tile beneath it is still free.
+3. **Given** a wall running up-down, **When** a name sign is built on either side of it, **Then** the sign hangs from that wall and its writing is upright and readable.
+4. **Given** a built wall sign, **When** the player orders a workbench on the tile beneath it, **Then** the workbench can be built there and the sign stays.
+5. **Given** a tile with no wall next to it, **When** the player tries to place a wall sign there, **Then** placement is refused with a reason.
+6. **Given** a blank sign, **When** the player clicks it, **Then** the sign itself is selected and offers a button to assign a colonist.
+7. **Given** a selected sign, **When** the player opens the assign list, **Then** it lists the colony's colonists and slaves, and no prisoners, visitors or animals.
+8. **Given** a selected sign, **When** the player picks a colonist from the list, **Then** the sign shows that colonist's name.
+9. **Given** a sign with a colonist who is on the same map, **When** the player clicks the sign, **Then** that colonist is the only thing selected and the camera has not moved or zoomed.
+10. **Given** a sign whose colonist is already selected, **When** the player clicks the sign again, **Then** the sign itself is selected, so it can be changed or removed.
+11. **Given** a sign assigned to one colonist, **When** the player assigns a different one, **Then** the sign shows only the new colonist.
+12. **Given** a selected sign with a colonist, **When** the player chooses to unassign, **Then** the sign goes blank.
+
+---
+
+### User Story 2 - Show one skill (Priority: P2)
+
+The player adds the Crafting skill to the workshop sign. It now also shows an anvil, the colonist's crafting level and their passion flames, and keeps up as they improve. A sign for a hauler stays name-only.
+
+**Why this priority**: Seeing who is good at what is the second main goal, but signs are useful without it.
+
+**Independent Test**: On an assigned sign, choose a skill, check the icon, level and flames against the colonist's own skill list, raise the skill, check again, then take the skill off.
+
+**Acceptance Scenarios**:
+
+1. **Given** a newly built sign, **When** a colonist is assigned, **Then** it shows only their name, with no skill.
+2. **Given** an assigned sign, **When** the player chooses Crafting, **Then** it shows the name, the anvil icon, the colonist's Crafting level and their passion for it (no flame, one flame or two flames).
+3. **Given** each of the twelve skills in the base game, **When** it is chosen on a sign, **Then** the sign shows that skill's icon as listed in FR-015.
+4. **Given** a sign showing a skill at level 7, **When** the colonist reaches level 8, **Then** the sign shows 8 without the player doing anything.
+5. **Given** a sign showing Crafting, **When** the player changes it to Cooking, **Then** it shows the chef's hat and the Cooking level and passion.
+6. **Given** a sign showing a skill, **When** the player chooses "no skill", **Then** it shows only the name, and clicking it still selects the colonist.
+7. **Given** a sign with a colonist and a skill, **When** the player hovers over it, **Then** a tooltip shows the colonist's full name and the skill's name in words.
+8. **Given** a name-only sign, **When** the player hovers over it, **Then** the tooltip shows the colonist's full name and mentions no skill.
+9. **Given** a colonist who can't do the chosen skill at all, **When** the sign shows it, **Then** a dash appears in place of the level, with no flames.
+10. **Given** another mod has added a skill, **When** the player opens the skill list, **Then** that skill can be chosen, and the sign shows a short version of its name where the icon would be.
+
+---
+
+### User Story 3 - Mark the floor (Priority: P2)
+
+The player paints a colonist's name on the floor beside a bench. Pawns walk straight over it. Later they rearrange the room: the outline shows exactly which tiles the marking covers, and a new bench placed over it simply replaces it.
+
+**Why this priority**: The customer asked for both versions, but the wall sign alone already delivers the main benefit.
+
+**Independent Test**: Build a floor marking, assign a colonist, walk a pawn across it, build a workbench over part of it, and check that the marking goes only when the bench is finished.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new colony with no research done, **When** the player opens the Furniture tab, **Then** the name marking is available and costs 2 wood.
+2. **Given** open floor or bare ground, **When** a name marking is built, **Then** it covers an area two tiles wide and one tile high, with a visible outline along the edge of those tiles.
+3. **Given** a floor marking, **When** a pawn's route crosses it, **Then** the pawn walks over it at the speed of the floor underneath.
+4. **Given** a floor marking, **When** the player assigns a colonist, chooses a skill, hovers or clicks, **Then** it behaves the same as a wall sign.
+5. **Given** a floor marking, **When** the player is placing any building, **Then** the outline stays visible, and the marking does not prevent placement.
+6. **Given** a workbench ordered over a marking but not finished, **When** the player looks at the marking, **Then** it is still there and still works.
+7. **Given** a workbench ordered over a marking, **When** the order is cancelled, **Then** the marking stays, with its colonist and skill.
+8. **Given** a workbench, furniture, wall or new flooring ordered over any part of a marking, **When** it is finished, **Then** the whole marking is gone, with no message or extra click.
+9. **Given** a selected floor marking, **When** the player presses its delete button, **Then** it disappears at once, with no colonist work, and the floor underneath is unchanged.
+10. **Given** a marking on a light, dark or patterned floor, **When** it is viewed at the game's normal zoom, **Then** its name, icon, level and outline can all be read.
+
+---
+
+### User Story 4 - Signs stay truthful when colonists leave (Priority: P2)
+
+A crafter goes off with a caravan. Their sign turns grey but keeps its place, and returns to normal when they come home. If a colonist dies or is lost for good, their sign goes blank and can be given to someone new.
+
+**Why this priority**: A wrong sign is worse than none, but it only matters once signs exist.
+
+**Independent Test**: Assign two signs. Send one colonist away with a caravan and bring them back; kill the other. Check each sign at every step.
+
+**Acceptance Scenarios**:
+
+1. **Given** a sign showing a name and skill, **When** its colonist leaves the map in a caravan, **Then** the sign keeps the assignment and everything on it (name, icon, level and flames) turns grey.
+2. **Given** a colonist at another of the player's bases, **When** the player looks at that colonist's sign on this map, **Then** it is grey.
+3. **Given** a grey sign, **When** its colonist comes back to the sign's map, **Then** the sign returns to its normal colours without the player doing anything.
+4. **Given** a grey sign, **When** the player clicks it, **Then** a short note says the colonist is away, the sign itself is selected, and the camera does not move.
+5. **Given** an assigned sign, **When** its colonist dies, **Then** the sign goes blank.
+6. **Given** an assigned sign, **When** its colonist leaves the colony for good (for example, is banished), **Then** the sign goes blank.
+7. **Given** an assigned sign, **When** its colonist is kidnapped, **Then** the sign goes blank.
+8. **Given** an assigned sign, **When** its colonist becomes a prisoner, **Then** the sign goes blank.
+9. **Given** a sign that went blank, **When** the player assigns someone new, **Then** it shows the new colonist and the skill the sign was set to before.
+10. **Given** signs with colonists, skills, a grey sign and a blank sign, **When** the game is saved and loaded, **Then** every sign is as it was.
+
+---
+
+### User Story 5 - Several signs together (Priority: P3)
+
+Three crafters each have a sign on the workshop wall, the cook has one in the kitchen and another in the garden, and all of them work independently.
+
+**Why this priority**: It builds on the other stories and mostly needs nothing extra beyond imposing no limits.
+
+**Independent Test**: Build three signs side by side in one room with different colonists and skills, click each in turn, and check who is selected.
+
+**Acceptance Scenarios**:
+
+1. **Given** three signs side by side on one wall, each with its own colonist and skill, **When** the player clicks each in turn, **Then** each selects its own colonist, and no sign's contents overlap its neighbour's.
+2. **Given** a colonist who already has a sign, **When** the player assigns them to a second sign, **Then** both signs show them, each with its own chosen skill.
+3. **Given** a room that already has signs, **When** the player builds more, **Then** nothing limits the number.
+4. **Given** an outdoor wall or open ground, **When** the player builds a sign there, **Then** it works the same as indoors.
+
+---
+
+### Edge Cases
+
+**The sign**
+
+- **The wall behind a sign is removed or destroyed**: the wall sign goes with it, as other wall-mounted things do.
+- **Fire and damage**: a wall sign is wooden and can burn or be damaged. A floor marking can't be damaged.
+- **Long names**: the sign shows the colonist's short name (their nickname, if they have one), shrunk to fit. If it still doesn't fit, it is cut with "…"; the tooltip always has the full name.
+- **Renamed colonist**: the sign shows the new name.
+- **Blank floor marking**: only the outline shows.
+
+**Clicking**
+
+- **Someone or something is on a floor marking**: clicking a pawn or item selects that pawn or item, not the marking's colonist.
+- **Adding to a selection**: holding the game's add-to-selection key while clicking a sign adds its colonist to what is already selected.
+- **Another action is in progress**: when the player is placing a building, picking a target or giving an order, a click on a sign does what it would have done without the sign.
+- **The colonist is on the map but inside something** (a cryptosleep casket, for example): the sign is not grey, and clicking it selects whatever holds them, as the colonist bar does.
+
+**The colonist**
+
+- **A slave is freed, or a colonist is enslaved by the colony**: the assignment stays.
+- **A temporary colonist** (a quest guest under the player's control): can be assigned; the sign goes blank when they leave.
+- **A colonist away on a quest who will come back**: counts as away, so the sign is grey, not blank.
+- **A dead colonist is resurrected, or a lost one returns**: the sign stays blank until reassigned.
+
+**The floor marking**
+
+- **Removing it**: neither deleting it nor building over it returns the wood.
+- **A marking built over an old marking**: the new one replaces the old one when finished.
+- **Things that don't count as building over it**: items, dirt, zones, power conduits, and a wall sign hung above it.
+- **In a growing zone**: no crops are sown on the tiles a marking covers.
+- **Places it can't go**: on tiles taken by a wall, furniture or another building, or where flooring can't be laid, such as deep water.
+
+**Saves and other mods**
+
+- **The mod that added a chosen skill is removed**: the sign becomes name-only, without errors.
+- **The mod is added to an existing save**: signs can be built straight away.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Building**
+
+- **FR-001**: The mod MUST provide two buildable items, "name sign" (wall) and "name marking" (floor), both in the Furniture tab and both available with no research.
+- **FR-002**: A name sign MUST cost 5 wood and a name marking 2 wood.
+- **FR-003**: Wall signs MUST be buildable on walls running left-right and up-down, and on either side of a wall. Writing MUST always be upright and readable from the player's view.
+- **FR-004**: A wall sign MUST look like a small hanging wooden sign with a bracket arm and a board, and MUST leave the tile beneath it free to build on and walk through.
+- **FR-005**: A floor marking MUST NOT block or slow movement, and MUST leave the floor beneath it as it was.
+- **FR-006**: A floor marking MUST have a visible outline that matches the tiles it covers, including while the player is placing a building.
+- **FR-007**: Finishing a building or flooring on any tile of a floor marking MUST remove the whole marking. Ordering or cancelling it MUST NOT.
+- **FR-008**: A selected floor marking MUST offer a button that deletes it at once with no colonist work. Wall signs are taken down the way other buildings are.
+- **FR-009**: The number of signs MUST NOT be limited per room, area, map or colonist.
+
+**Assigning**
+
+- **FR-010**: Each sign MUST hold at most one colonist or slave, picked from a list on the selected sign, and MUST allow reassigning and unassigning at any time.
+- **FR-011**: A sign MUST go blank when its colonist dies, leaves for good, is kidnapped or becomes a prisoner. It MUST keep its chosen skill for the next colonist.
+- **FR-012**: A sign MUST keep its colonist, and turn everything it shows grey, while they still belong to the colony but are not on the sign's map. It MUST return to normal when they are back.
+
+**Showing**
+
+- **FR-013**: An assigned sign MUST show its colonist's name, and MUST follow changes to it.
+- **FR-014**: Each sign MUST let the player choose one skill or none, starting with none. With a skill chosen, it MUST show the skill's icon, the level and the passion, matching the colonist's own skill list and updating as it changes.
+- **FR-015**: Icons MUST be simple white shapes that stay clear when small: Shooting bow, Melee sword, Construction hammer, Mining pickaxe, Cooking chef's hat, Plants plant, Animals paw print, Crafting anvil, Artistic brush and palette, Medical cross, Social speech bubble, Intellectual light bulb.
+- **FR-016**: Skills added by other mods MUST be available to choose and MUST show a short version of their name in place of an icon.
+- **FR-017**: Hovering over an assigned sign MUST show the colonist's full name and, if a skill is chosen, that skill's name in words.
+
+**Clicking**
+
+- **FR-018**: Clicking a sign whose colonist is on its map MUST select that colonist and MUST NOT move the camera.
+- **FR-019**: Clicking a sign whose colonist is already selected MUST select the sign itself.
+- **FR-020**: Clicking a grey sign MUST show a short note that the colonist is away and select the sign itself. Clicking a blank sign MUST select the sign itself.
+- **FR-021**: The mod MUST NOT change what clicking, selecting or building does for anything other than its own signs.
+
+**Quality**
+
+- **FR-022**: Each sign's colonist and chosen skill MUST survive saving and loading.
+- **FR-023**: Signs MUST give no gameplay bonus or penalty (mood, beauty, work speed).
+- **FR-024**: All text the player sees MUST be translatable.
+- **FR-025**: The mod MUST load without errors or warnings, with or without DLCs.
+
+### Key Entities
+
+- **Sign**: a wall sign or a floor marking at a place on a map. It has at most one assigned colonist and at most one chosen skill, and is always blank, normal or grey.
+- **Colonist**: a free colonist or slave of the player's colony, with a name and skills. May be on any number of signs.
+- **Skill**: one of the game's skills, from the base game or a mod. For a colonist it has a level and a passion. Base game skills have an icon here.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With 30 or more colonists, the player can select the one they want from a sign in view with one click.
+- **SC-002**: A player with wood can have a working, assigned sign on the first day of a new colony.
+- **SC-003**: In every tested case of a colonist leaving, returning, dying or being lost, their signs show the right state (normal, grey or blank) within one second of game time at normal speed.
+- **SC-004**: At the game's normal zoom, the customer can read the name, icon and level on both versions, on both wall directions and on every floor she tries.
+- **SC-005**: Replacing a floor marking with a workbench takes no more clicks than placing the bench on empty floor.
+- **SC-006**: A colony with 100 signs in view plays with no noticeable slowdown compared with the same colony without them.
+- **SC-007**: The game loads with the mod, and a save with signs loads again, with no errors in the log.
+
+## Assumptions
+
+**For the customer to confirm** (not in the PRD; the spec uses the default until she answers)
+
+- **Getting to a sign that already has a colonist**: since a click selects the colonist, a second click selects the sign itself, to change or remove it (User Story 1, scenario 10).
+- **Size of the floor marking**: two tiles wide and one tile high, so a name and a skill both fit at a readable size.
+
+**Decided by the dev side**, where the PRD leaves it open or says "we decide"
+
+- Costs are 5 wood for the wall sign and 2 wood for the floor marking.
+- The floor marking stays readable on busy floors through a dark, partly see-through backing inside the outline. The final look is settled in the art review.
+- A sign that goes blank remembers its skill, so a replacement can be assigned in one step.
+- The marking always reads left to right on screen and can't be rotated.
+
+**Carried over from the PRD**
+
+- Clicking a blank sign just selects it.
+- A new sign starts with only the name.
+
+**Scope and dependencies**
+
+- RimWorld 1.7 only. Harmony is required; no DLC is. Slaves appear in the list only when the game has them.
+- Not included: moving the camera on click, group signs, gameplay bonuses.
+- Icons and sign art are original work by the studio's artist, in the style the customer asked for.
