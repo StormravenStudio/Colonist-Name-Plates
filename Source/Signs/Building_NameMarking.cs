@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -6,14 +8,71 @@ namespace ColonistNamePlates
     /// <summary>The floor marking.</summary>
     public class Building_NameMarking : Building
     {
+        /// <summary>The floor of one tile, as far as laying a new one is concerned.</summary>
+        private struct Floor
+        {
+            private TerrainDef top;
+            private TerrainDef under;
+            private TerrainDef foundation;
+            private TerrainDef temporary;
+
+            public static Floor At(Map map, IntVec3 cell)
+            {
+                TerrainGrid grid = map.terrainGrid;
+                return new Floor
+                {
+                    top = grid.TopTerrainAt(cell),
+                    under = grid.UnderTerrainAt(cell),
+                    foundation = grid.FoundationAt(cell),
+                    temporary = grid.TempTerrainAt(cell),
+                };
+            }
+
+            /// <summary>Whether something the player builds was laid. Removing, burning and
+            /// flooding leave no such thing behind, and neither does uncovering what was under a
+            /// removed floor (research R5).</summary>
+            public bool LaidSince(Floor before)
+            {
+                return (top != before.under && Laid(top, before.top))
+                    || Laid(foundation, before.foundation)
+                    || Laid(temporary, before.temporary);
+            }
+
+            private static bool Laid(TerrainDef now, TerrainDef before)
+            {
+                return now != before && now != null && now.BuildableByPlayer;
+            }
+        }
+
+        // Not saved: read again when the marking spawns.
+        private readonly Dictionary<IntVec3, Floor> floors = new Dictionary<IntVec3, Floor>();
+
         private CompNameSign sign;
 
         /// <summary>The writing area on the map (x and y are map x and z).</summary>
         public Rect BoardRect => SignExtension.BoardRectFor(this);
 
+        /// <summary>Whether a finished building of this kind takes a marking's place. Wall
+        /// attachments and conduits don't, and nor does a marking, which only replaces an older
+        /// one.</summary>
+        internal static bool IsBuiltOverBy(ThingDef def)
+        {
+            return def.category == ThingCategory.Building
+                && def != SignDefOf.CNP_NameMarking
+                && def.altitudeLayer != AltitudeLayer.Conduits
+                && !(def.building?.isAttachment ?? false)
+                && !(def.building?.isPowerConduit ?? false);
+        }
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
+            floors.Clear();
+            foreach (IntVec3 cell in this.OccupiedRect())
+            {
+                floors[cell] = Floor.At(map, cell);
+            }
+
             sign = GetComp<CompNameSign>();
             map.GetComponent<MapComponent_NameSigns>().Register(sign);
         }
@@ -24,10 +83,72 @@ namespace ColonistNamePlates
             base.DeSpawn(mode);
         }
 
+        /// <summary>Takes note of a changed tile. True when new flooring was laid on one of the
+        /// marking's tiles.</summary>
+        internal bool NoteTerrainChange(IntVec3 cell)
+        {
+            if (!floors.TryGetValue(cell, out Floor before))
+            {
+                return false;
+            }
+
+            Floor now = Floor.At(Map, cell);
+            floors[cell] = now;
+            return now.LaidSince(before);
+        }
+
+        /// <summary>What the delete button does: gone at once, with no work and nothing
+        /// returned.</summary>
+        public void DeleteNow()
+        {
+            if (Spawned)
+            {
+                Destroy(DestroyMode.Vanish);
+            }
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo gizmo in base.GetGizmos())
+            {
+                yield return gizmo;
+            }
+
+            if (Faction == Faction.OfPlayer)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "CNP_Delete".Translate(),
+                    defaultDesc = "CNP_DeleteDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Designators/Deconstruct"),
+                    action = DeleteNow,
+                };
+            }
+        }
+
         public override void DrawGUIOverlay()
         {
             base.DrawGUIOverlay();
-            SignPainter.Paint(sign, BoardRect, SignConstants.MarkingMaxWidthTiles);
+            SignPainter.Paint(sign, BoardRect, SignConstants.MarkingMaxWidthTiles,
+                PawnStandsOnIt() ? SignConstants.PawnFadeAlpha : 1f);
+        }
+
+        // The overlay is drawn over pawns, so the contents fade to let one be seen (research R7).
+        private bool PawnStandsOnIt()
+        {
+            foreach (IntVec3 cell in this.OccupiedRect())
+            {
+                List<Thing> things = Map.thingGrid.ThingsListAtFast(cell);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    if (things[i] is Pawn pawn && !pawn.IsHiddenFromPlayer())
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
     }
 }

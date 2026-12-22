@@ -156,7 +156,9 @@ namespace ColonistNamePlates.Steps
 
             await Work(ctx, name, () => frame, JobDefOf.FinishFrame, () => !frame.Spawned);
             await OnMain(() => ctx.Require(
-                Cell(ctx, x, z).GetThingList(RequireMap(ctx)).Any(t => t.def == building),
+                building is TerrainDef
+                    ? Cell(ctx, x, z).GetTerrain(RequireMap(ctx)) == building
+                    : Cell(ctx, x, z).GetThingList(RequireMap(ctx)).Any(t => t.def == building),
                 $"the frame at ({x}, {z}) is gone, but no {building.defName} stands there"));
         }
 
@@ -205,7 +207,7 @@ namespace ColonistNamePlates.Steps
             await ctx.WaitFrames(1);
         }
 
-        private static void DeliverMaterials(PickleContext ctx, Map map, Frame frame)
+        internal static void DeliverMaterials(PickleContext ctx, Map map, Frame frame)
         {
             foreach (ThingDefCountClass cost in frame.def.entityDefToBuild.CostListAdjusted(frame.Stuff))
             {
@@ -289,6 +291,14 @@ namespace ColonistNamePlates.Steps
                 int used = noted.Value - WoodOnMap(ctx);
                 ctx.Assert(used == count, $"{used} wood has been used up, not {count}");
             });
+        }
+
+        /// <summary>What "I note the wood on the map" saw, less what is there now.</summary>
+        internal static int WoodUsedSinceNoted(PickleContext ctx)
+        {
+            int? noted = WoodNotes.GetOrCreateValue(ctx).Noted;
+            ctx.Require(noted.HasValue, "the wood was never noted");
+            return noted.Value - WoodOnMap(ctx);
         }
 
         private static int WoodOnMap(PickleContext ctx)
@@ -392,13 +402,13 @@ namespace ColonistNamePlates.Steps
         // Helpers
         // ====================================================================================
 
-        private static AcceptanceReport CanPlace(PickleContext ctx, ThingDef def, IntVec3 cell, Rot4 rot)
+        internal static AcceptanceReport CanPlace(PickleContext ctx, BuildableDef def,IntVec3 cell, Rot4 rot)
         {
             ThingDef stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null;
             return GenConstruct.CanPlaceBlueprintAt(def, cell, rot, RequireMap(ctx), false, null, null, stuff);
         }
 
-        private static void PlaceOrder(PickleContext ctx, ThingDef def, IntVec3 cell, Rot4 rot)
+        internal static void PlaceOrder(PickleContext ctx, BuildableDef def,IntVec3 cell, Rot4 rot)
         {
             AcceptanceReport report = CanPlace(ctx, def, cell, rot);
             ctx.Require(report.Accepted, $"a {def.defName} can't be ordered at {cell}: {report.Reason}");

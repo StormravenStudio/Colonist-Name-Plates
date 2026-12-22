@@ -7,8 +7,7 @@ namespace ColonistNamePlates
 {
     /// <summary>
     /// What counts as clicking a sign, and what the click does (research R1, R2). Positions are map
-    /// positions, so the mouse handler and the tests call the same code. Floor markings are not hit
-    /// yet.
+    /// positions, so the mouse handler and the tests call the same code.
     /// </summary>
     public static class SignClicks
     {
@@ -24,7 +23,7 @@ namespace ColonistNamePlates
                 return null;
             }
 
-            CompNameSign hit = BoardAt(map, mapPosition) ?? TileAt(map, mapPosition);
+            CompNameSign hit = BoardAt(map, mapPosition) ?? TileAt(map, mapPosition) ?? MarkingAt(map, mapPosition);
             return hit == null || PawnAt(mapPosition) ? null : hit;
         }
 
@@ -113,6 +112,51 @@ namespace ColonistNamePlates
             }
 
             return found;
+        }
+
+        /// <summary>A marking counts on its own tiles when the game's selection would find it
+        /// first, so an item or anything else on it wins. A wall sign above gives way, as its board
+        /// was tested before; pawns are tested by <see cref="PawnAt"/>.</summary>
+        private static CompNameSign MarkingAt(Map map, Vector3 mapPosition)
+        {
+            IntVec3 cell = mapPosition.ToIntVec3();
+            if (cell.Fogged(map) || !HasMarking(map, cell))
+            {
+                return null;
+            }
+
+            var parameters = new TargetingParameters
+            {
+                mustBeSelectable = true,
+                canTargetPawns = true,
+                canTargetBuildings = true,
+                canTargetItems = true,
+                mapObjectTargetsMustBeAutoAttackable = false,
+            };
+            List<Thing> things = GenUI.ThingsUnderMouse(mapPosition, 1f, parameters);
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (!(things[i] is Pawn) && !(things[i] is Building_NameSign))
+                {
+                    return (things[i] as Building_NameMarking)?.GetComp<CompNameSign>();
+                }
+            }
+
+            return null;
+        }
+
+        private static bool HasMarking(Map map, IntVec3 cell)
+        {
+            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (things[i] is Building_NameMarking)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool PawnAt(Vector3 mapPosition)

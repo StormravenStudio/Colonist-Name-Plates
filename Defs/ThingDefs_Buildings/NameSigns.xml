@@ -124,6 +124,9 @@
       <deconstructible>false</deconstructible>
       <claimable>false</claimable>
     </building>
+    <placeWorkers>
+      <li>ColonistNamePlates.PlaceWorker_NameMarking</li>
+    </placeWorkers>
     <comps>
       <li Class="CompProperties_AssignableToPawn">
         <compClass>ColonistNamePlates.CompNameSign</compClass>

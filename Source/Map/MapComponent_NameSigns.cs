@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -10,6 +11,7 @@ namespace ColonistNamePlates
     public class MapComponent_NameSigns : MapComponent
     {
         private readonly List<CompNameSign> signs = new List<CompNameSign>();
+        private readonly List<IntVec3> outlineCells = new List<IntVec3>();
 
         public MapComponent_NameSigns(Map map) : base(map)
         {
@@ -74,6 +76,103 @@ namespace ColonistNamePlates
             {
                 Rect underPointer = new Rect(mouse.x - 1f, mouse.y - 1f, 2f, 2f);
                 TooltipHandler.TipRegion(underPointer, new TipSignal(sign.TipText, sign.parent.thingIDNumber));
+            }
+        }
+
+        // Subscribed here, after loading, so loading a save never removes a marking (research R5).
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            map.events.BuildingSpawned -= OnBuildingSpawned;
+            map.events.BuildingSpawned += OnBuildingSpawned;
+            map.events.TerrainChanged -= OnTerrainChanged;
+            map.events.TerrainChanged += OnTerrainChanged;
+        }
+
+        // A finished building takes the place of every marking it touches, and of any marking
+        // still on order there. A finished marking replaces only finished ones.
+        private void OnBuildingSpawned(Building building)
+        {
+            bool isMarking = building is Building_NameMarking;
+            if (building is Frame || (!isMarking && !Building_NameMarking.IsBuiltOverBy(building.def)))
+            {
+                return;
+            }
+
+            CellRect built = building.OccupiedRect();
+            // Backwards: a destroyed marking leaves the register.
+            for (int i = signs.Count - 1; i >= 0; i--)
+            {
+                if (signs[i].parent is Building_NameMarking marking && marking != building
+                    && marking.OccupiedRect().Overlaps(built))
+                {
+                    marking.Destroy(DestroyMode.Vanish);
+                }
+            }
+
+            if (!isMarking)
+            {
+                CancelMarkingOrders(built);
+            }
+        }
+
+        private void CancelMarkingOrders(CellRect cells)
+        {
+            foreach (IntVec3 cell in cells)
+            {
+                List<Thing> things = map.thingGrid.ThingsListAt(cell);
+                for (int i = things.Count - 1; i >= 0; i--)
+                {
+                    if (things[i].def.entityDefToBuild == SignDefOf.CNP_NameMarking)
+                    {
+                        things[i].Destroy(DestroyMode.Cancel);
+                    }
+                }
+            }
+        }
+
+        private void OnTerrainChanged(IntVec3 cell)
+        {
+            for (int i = signs.Count - 1; i >= 0; i--)
+            {
+                if (signs[i].parent is Building_NameMarking marking && marking.NoteTerrainChange(cell))
+                {
+                    marking.Destroy(DestroyMode.Vanish);
+                }
+            }
+        }
+
+        // While something is being placed, the outlines are drawn again above its ghost.
+        public override void MapComponentUpdate()
+        {
+            if (signs.Count == 0 || Find.CurrentMap != map || WorldRendererUtility.WorldSelected
+                || !(Find.DesignatorManager.SelectedDesignator is Designator_Place))
+            {
+                return;
+            }
+
+            CellRect view = Find.CameraDriver.CurrentViewRect;
+            for (int i = 0; i < signs.Count; i++)
+            {
+                if (!(signs[i].parent is Building_NameMarking marking) || marking.Position.Fogged(map))
+                {
+                    continue;
+                }
+
+                CellRect covered = marking.OccupiedRect();
+                if (!covered.Overlaps(view))
+                {
+                    continue;
+                }
+
+                outlineCells.Clear();
+                foreach (IntVec3 cell in covered)
+                {
+                    outlineCells.Add(cell);
+                }
+
+                // One at a time, so markings side by side keep their own outlines.
+                GenDraw.DrawFieldEdges(outlineCells);
             }
         }
 

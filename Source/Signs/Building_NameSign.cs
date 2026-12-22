@@ -27,7 +27,7 @@ namespace ColonistNamePlates
         public override void DrawGUIOverlay()
         {
             base.DrawGUIOverlay();
-            SignPainter.Paint(sign, BoardRect, SignConstants.WallSignMaxWidthTiles);
+            SignPainter.Paint(sign, BoardRect, SignConstants.WallSignMaxWidthTiles, 1f);
         }
     }
 }

@@ -13,7 +13,9 @@ namespace ColonistNamePlates
         /// <param name="sign">The sign, spawned and in view.</param>
         /// <param name="board">Its board on the map (x and y are map x and z).</param>
         /// <param name="maxWidthTiles">How far its contents may grow past the board.</param>
-        public static void Paint(CompNameSign sign, Rect board, float maxWidthTiles)
+        /// <param name="alpha">Opacity of everything painted: 1, or less to let something under
+        /// it be seen.</param>
+        public static void Paint(CompNameSign sign, Rect board, float maxWidthTiles, float alpha)
         {
             SignContents contents = sign.Contents;
             // As with the game's own labels, nothing at the two furthest zoom levels.
@@ -46,6 +48,9 @@ namespace ColonistNamePlates
             Rect rect = new Rect(Mathf.Round(center.x - contents.Size.x / 2f), Mathf.Round(center.y - contents.Size.y / 2f),
                 contents.Size.x, contents.Size.y);
 
+            Color before = GUI.color;
+            GUI.color = new Color(before.r, before.g, before.b, before.a * alpha);
+
             if (contents.PastBoard)
             {
                 GUI.DrawTexture(rect, TexUI.GrayTextBG);
@@ -60,6 +65,8 @@ namespace ColonistNamePlates
             {
                 PaintSkill(contents, center.x, top + contents.NameHeight);
             }
+
+            GUI.color = before;
 
             DrawnContents drawn = sign.DrawnContents ?? (sign.DrawnContents = new DrawnContents());
             drawn.Rect = rect;

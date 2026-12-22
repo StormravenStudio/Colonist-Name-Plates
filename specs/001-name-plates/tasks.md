@@ -69,13 +69,13 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 3.
 
-- [ ] T026 [P] [US3] Steps for ordering, cancelling and finishing buildings and floors over a marking, reusing the real-colonist building step of T013, in `Pickle/Steps/MarkingSteps.cs`
-- [ ] T027 [P] [US3] Create `Source/Signs/PlaceWorker_NameMarking.cs`: refuse tiles with a building on them, built or ordered (R6)
-- [ ] T028 [US3] Add the delete button and the remembered terrain to `Source/Signs/Building_NameMarking.cs` (R5)
-- [ ] T029 [US3] Listen to `BuildingSpawned` and `TerrainChanged` in `Source/Map/MapComponent_NameSigns.cs`: remove markings built over, with the exceptions in R5, and cancel unfinished marking orders
-- [ ] T030 [US3] Draw outlines above the ghost while something is being placed, in `Source/Map/MapComponent_NameSigns.cs` (R7)
-- [ ] T031 [US3] Marking clicks in `Source/Map/SignClicks.cs`: a pawn or item on it wins; fade the contents under a pawn in `Source/Drawing/SignPainter.cs`
-- [ ] T032 [US3] `floor-marking.feature` passes, including no sowing and floor removed or burned
+- [x] T026 [P] [US3] Steps for ordering, cancelling and finishing buildings and floors over a marking, reusing the real-colonist building step of T013, in `Pickle/Steps/MarkingSteps.cs`
+- [x] T027 [P] [US3] Create `Source/Signs/PlaceWorker_NameMarking.cs`: refuse tiles with a building on them, built or ordered (R6)
+- [x] T028 [US3] Add the delete button and the remembered terrain to `Source/Signs/Building_NameMarking.cs` (R5)
+- [x] T029 [US3] Listen to `BuildingSpawned` and `TerrainChanged` in `Source/Map/MapComponent_NameSigns.cs`: remove markings built over, with the exceptions in R5, and cancel unfinished marking orders
+- [x] T030 [US3] Draw outlines above the ghost while something is being placed, in `Source/Map/MapComponent_NameSigns.cs` (R7)
+- [x] T031 [US3] Marking clicks in `Source/Map/SignClicks.cs`: a pawn or item on it wins; fade the contents under a pawn in `Source/Drawing/SignPainter.cs`
+- [x] T032 [US3] `floor-marking.feature` passes, including no sowing and floor removed or burned
 
 ## Phase 6: User Story 4, away and gone (P2)
 
