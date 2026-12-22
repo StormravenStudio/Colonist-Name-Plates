@@ -106,6 +106,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T043 [P] `performance.feature` passes: 100-sign frame time compared with none, steps in `Pickle/Steps/PerformanceSteps.cs` (SC-006, R10)
 - [ ] T044 Replace the placeholders in `Textures/ColonistNamePlates/` with the art the customer approved (Artist, then Developer)
 - [x] T045 Code review and security review, findings fixed
+- [x] T045a Art round 1 changes (R13): scenarios (QA Analyst), the wall-below picture with chains (Artist), then the board's position and the shared-piece rule in `Defs/ThingDefs_Buildings/NameSigns.xml`, `Source/Signs/Building_NameSign.cs`, `Source/Signs/SignExtension.cs` and `Source/Map/MapComponent_NameSigns.cs` (Developer)
 - [ ] T046 Full test run passes, then merge
 - [ ] T047 Look check of every state in quickstart.md against the approved art, at camera sizes 11 and 24
 - [ ] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below

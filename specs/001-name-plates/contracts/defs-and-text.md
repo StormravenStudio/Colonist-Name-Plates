@@ -27,7 +27,7 @@ Neither can be minified. Both use `CompNameSign` with one slot.
 | Path | What |
 |---|---|
 | `NameSign_north` | wall is above the sign on screen: board faces the player on the wall's front |
-| `NameSign_south` | wall is below the sign on screen: board faces the player above the wall |
+| `NameSign_south` | wall is below the sign on screen: the same picture as `NameSign_north` |
 | `NameSign_east`, `NameSign_west` | wall is to the right or left: bracket from that side, board facing the player |
 | `NameMarking` | 2:1; outline at the very edge of both tiles, dark see-through backing inside |
 | `Skills/<defName>` | 12 white icons on transparent, clear at 10 pixels |

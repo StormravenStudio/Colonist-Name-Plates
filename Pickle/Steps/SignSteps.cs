@@ -132,6 +132,28 @@ namespace ColonistNamePlates.Steps
             });
         }
 
+        [Then("the board of sign {string} lies wholly on the tile \\({int}, {int}\\)")]
+        public Task BoardOnTile(PickleContext ctx, string letter, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                Rect board = ((Building_NameSign)Sign(ctx, letter).parent).BoardRect;
+                ctx.Assert(LiesOnTile(board, Cell(ctx, x, z)),
+                    $"the board of \"{letter}\" {board} is not wholly on ({x}, {z})");
+            });
+        }
+
+        [Then("the board of sign {string} reaches past the tile \\({int}, {int}\\)")]
+        public Task BoardPastTile(PickleContext ctx, string letter, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                Rect board = ((Building_NameSign)Sign(ctx, letter).parent).BoardRect;
+                ctx.Assert(!LiesOnTile(board, Cell(ctx, x, z)),
+                    $"the board of \"{letter}\" {board} does not reach past ({x}, {z})");
+            });
+        }
+
         // ====================================================================================
         // Assigning and selecting
         // ====================================================================================
@@ -331,6 +353,13 @@ namespace ColonistNamePlates.Steps
         internal static string[] Split(string list)
         {
             return list.Split(',').Select(n => n.Trim()).ToArray();
+        }
+
+        private static bool LiesOnTile(Rect board, IntVec3 cell)
+        {
+            const float tolerance = 0.02f;
+            return board.xMin >= cell.x - tolerance && board.xMax <= cell.x + 1 + tolerance
+                && board.yMin >= cell.z - tolerance && board.yMax <= cell.z + 1 + tolerance;
         }
 
         /// <summary>The middle of the board, or a marking's west tile.</summary>

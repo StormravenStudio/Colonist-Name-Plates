@@ -29,7 +29,12 @@ Settled by the dev side while the tests were written:
 
 Settled by the dev side during the build (2026-12-22):
 
-- Q: Two wall signs hang back to back on the same piece of an up-down wall. Where do their boards go? → A: On an up-down wall each sign hangs out on its own side, half over the wall and half over the tile beside it, so the two never overlap. That tile stays free to build on and walk through (FR-004). Clicking the board is a click on the sign; clicking the rest of the tile selects what stands there, as FR-021 says.
+- Q: Two wall signs hang back to back on the same piece of an up-down wall. Where do their boards go? → A: Each hangs out on its own side, half over the wall and half over the tile beside it, so the two never overlap. That tile stays free to build on and walk through (FR-004). Clicking the board is a click on the sign; clicking the rest of the tile selects what stands there, as FR-021 says. (After art round 1 this applies only while two signs share a wall piece; see below.)
+
+Art round 1 (2026-12-22). The customer asked that the sign sit on the wall and not reach down over the floor, and that the sign with the wall below it hang on chains like the others, without posts. Settled by the dev side from that:
+
+- Q: Where does a wall sign's board go? → A: Wholly on the wall piece it hangs from, on all four sides. The sign with the wall below it uses the same picture as the one with the wall above it.
+- Q: And when signs hang on both sides of the same wall piece? → A: Only then do they make room. On an up-down wall both hang out half a tile, each on its own side. On a left-right wall the one above moves up, partly over the tile behind the wall, and the other stays. When one of them is taken down, the other goes back onto the wall.
 
 Answered by the customer:
 
@@ -207,7 +212,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 - **FR-001**: The mod MUST provide two buildable items, "name sign" (wall) and "name marking" (floor), both in the Furniture tab and both available with no research.
 - **FR-002**: A name sign MUST cost 5 wood and a name marking 2 wood.
 - **FR-003**: Wall signs MUST be buildable on walls running left-right and up-down, and on either side of a wall. Writing MUST always be upright and readable from the player's view.
-- **FR-004**: A wall sign MUST look like a small hanging wooden sign with a bracket arm and a board, and MUST leave the tile beneath it free to build on and walk through.
+- **FR-004**: A wall sign MUST look like a small hanging wooden sign with a bracket arm and a board, and MUST leave the tile beneath it free to build on and walk through. Its board MUST sit on the wall and not reach over the floor, except while it shares its wall piece with another sign.
 - **FR-005**: A floor marking MUST NOT block or slow movement, and MUST leave the floor beneath it as it was.
 - **FR-006**: A floor marking MUST have a visible outline that matches the tiles it covers, including while the player is placing a building.
 - **FR-007**: Finishing a building or flooring on any tile of a floor marking MUST remove the whole marking. Ordering or cancelling it MUST NOT.

@@ -225,6 +225,7 @@ namespace ColonistNamePlates
         public void Register(CompNameSign sign)
         {
             signs.Add(sign);
+            FitOnWall(sign);
             neighboursChanged = true;
             placementChanged = true;
             sign.RefreshContents();
@@ -233,8 +234,39 @@ namespace ColonistNamePlates
         public void Deregister(CompNameSign sign)
         {
             signs.Remove(sign);
+            FitOnWall(sign);
             neighboursChanged = true;
             placementChanged = true;
+        }
+
+        // Places every registered wall sign on the wall tile of one that came or went (research
+        // R13). One that is leaving is already off the register, so it doesn't count.
+        private void FitOnWall(CompNameSign changed)
+        {
+            if (!(changed.parent is Building_NameSign cameOrWent))
+            {
+                return;
+            }
+
+            IntVec3 wall = cameOrWent.WallCell;
+            int count = 0;
+            bool northThere = false;
+            for (int i = 0; i < signs.Count; i++)
+            {
+                if (signs[i].parent is Building_NameSign there && there.WallCell == wall)
+                {
+                    count++;
+                    northThere |= there.Rotation == Rot4.North;
+                }
+            }
+
+            for (int i = 0; i < signs.Count; i++)
+            {
+                if (signs[i].parent is Building_NameSign there && there.WallCell == wall)
+                {
+                    there.FitOnWall(count > 1, northThere);
+                }
+            }
         }
 
         /// <summary>Something a sign shows changed, so where the writing goes may have too.</summary>

@@ -5,7 +5,7 @@ Feature: Colonist Name Plates - look states
   them only put the sign in the state. See wall-sign.feature for the test map.
 
   Wall signs hang at (100, 109) on the left-right wall unless a scenario says otherwise; markings
-  lie at (100, 100).
+  lie at (100, 100). For wall signs the camera is on the wall piece, where the board is.
 
   Background:
     Given the master test save "nameplates-base" is up to date
@@ -24,7 +24,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-direction-north-11"
@@ -50,7 +50,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall east of (124, 90)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (124, 90)
+    And I move the camera to (125, 90)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-direction-east-11"
@@ -63,7 +63,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall west of (126, 90)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (126, 90)
+    And I move the camera to (125, 90)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-direction-west-11"
@@ -103,6 +103,96 @@ Feature: Colonist Name Plates - look states
     When I set the camera size to 24
     And the game runs for 5 ticks
     Then I take a screenshot "wall-back-to-back-left-right-24"
+
+  # ---------------------------------------------------------------------------------------------
+  # Stone walls with stone floor around them: is the board on the wall (FR-004)
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @on-the-wall @master-save
+  Scenario: Look - stone wall, signs alone above and below a left-right wall
+    Given the wall from (94, 110) to (106, 110) is made of "BlocksGranite"
+    And the floor from (94, 106) to (106, 114) is "TileGranite"
+    And a name sign "A" hangs on the wall north of (98, 109)
+    And a name sign "B" hangs on the wall south of (102, 111)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-left-right-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-left-right-24"
+
+  @looks @on-the-wall @master-save
+  Scenario: Look - stone wall, signs alone on either side of an up-down wall
+    Given the wall from (125, 84) to (125, 96) is made of "BlocksGranite"
+    And the floor from (119, 84) to (130, 96) is "TileGranite"
+    And a name sign "A" hangs on the wall east of (124, 88)
+    And a name sign "B" hangs on the wall west of (126, 92)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-up-down-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-up-down-24"
+
+  @looks @on-the-wall @master-save
+  Scenario: Look - stone wall, signs back to back on a left-right wall
+    Given the wall from (94, 110) to (106, 110) is made of "BlocksGranite"
+    And the floor from (94, 106) to (106, 114) is "TileGranite"
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall south of (100, 111)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-back-to-back-left-right-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-back-to-back-left-right-24"
+
+  @looks @on-the-wall @master-save
+  Scenario: Look - stone wall, signs back to back on an up-down wall
+    Given the wall from (125, 84) to (125, 96) is made of "BlocksGranite"
+    And the floor from (119, 84) to (130, 96) is "TileGranite"
+    And a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-back-to-back-up-down-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-back-to-back-up-down-24"
+
+  @looks @on-the-wall @master-save
+  Scenario: Look - stone wall, blank signs above and below a left-right wall
+    Given the wall from (94, 110) to (106, 110) is made of "BlocksGranite"
+    And the floor from (94, 106) to (106, 114) is "TileGranite"
+    And a name sign "A" hangs on the wall north of (98, 109)
+    And a name sign "B" hangs on the wall south of (102, 111)
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-blank-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "stone-blank-24"
 
   # ---------------------------------------------------------------------------------------------
   # Marking on light, dark and patterned floor
@@ -150,6 +240,51 @@ Feature: Colonist Name Plates - look states
     And the game runs for 5 ticks
     Then I take a screenshot "marking-patterned-floor-24"
 
+  # Eight floor patches of 4 by 3 tiles, four across and two down, a marking in the middle of each.
+  # Top row, left to right: wood planks, red carpet, concrete, paved tile. Bottom row: marble,
+  # sandstone, sterile tile, metal tile.
+  @looks @on-the-wall @master-save
+  Scenario: Look - markings on many floors
+    Given the floor from (88, 101) to (91, 103) is "WoodPlankFloor"
+    And the floor from (95, 101) to (98, 103) is "CarpetRed"
+    And the floor from (102, 101) to (105, 103) is "Concrete"
+    And the floor from (109, 101) to (112, 103) is "PavedTile"
+    And the floor from (88, 96) to (91, 98) is "TileMarble"
+    And the floor from (95, 96) to (98, 98) is "TileSandstone"
+    And the floor from (102, 96) to (105, 98) is "SterileTile"
+    And the floor from (109, 96) to (112, 98) is "MetalTile"
+    And a name marking "M" lies at (89, 102)
+    And a name marking "N" lies at (96, 102)
+    And a name marking "O" lies at (103, 102)
+    And a name marking "P" lies at (110, 102)
+    And a name marking "Q" lies at (89, 97)
+    And a name marking "R" lies at (96, 97)
+    And a name marking "S" lies at (103, 97)
+    And a name marking "T" lies at (110, 97)
+    And I assign "Ada" to sign "M"
+    And I assign "Ada" to sign "N"
+    And I assign "Ada" to sign "O"
+    And I assign "Ada" to sign "P"
+    And I assign "Ada" to sign "Q"
+    And I assign "Ada" to sign "R"
+    And I assign "Ada" to sign "S"
+    And I assign "Ada" to sign "T"
+    And I set sign "M" to show "Crafting"
+    And I set sign "N" to show "Crafting"
+    And I set sign "O" to show "Crafting"
+    And I set sign "P" to show "Crafting"
+    And I set sign "Q" to show "Crafting"
+    And I set sign "R" to show "Crafting"
+    And I set sign "S" to show "Crafting"
+    And I set sign "T" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-many-floors-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-many-floors-24"
+
   # ---------------------------------------------------------------------------------------------
   # Wall sign: what it shows
   # ---------------------------------------------------------------------------------------------
@@ -157,7 +292,7 @@ Feature: Colonist Name Plates - look states
   @looks @master-save
   Scenario: Look - wall sign blank
     Given a name sign "A" hangs on the wall north of (100, 109)
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-blank-11"
@@ -169,7 +304,7 @@ Feature: Colonist Name Plates - look states
   Scenario: Look - wall sign, name only
     Given a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Ada" to sign "A"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-name-only-11"
@@ -182,7 +317,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Cleo" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-skill-no-flame-11"
@@ -195,7 +330,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Bram" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-skill-one-flame-11"
@@ -208,7 +343,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-skill-two-flames-11"
@@ -222,7 +357,7 @@ Feature: Colonist Name Plates - look states
     And a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Cooking"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-dash-11"
@@ -238,7 +373,7 @@ Feature: Colonist Name Plates - look states
     And "Ada" leaves the map in a caravan
     And the game runs for 60 ticks
     Then sign "A" is grey
-    When I move the camera to (100, 109)
+    When I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-grey-11"
@@ -349,7 +484,7 @@ Feature: Colonist Name Plates - look states
   @looks @master-save
   Scenario: Look - all twelve icons on wall signs
     Given twelve name signs, one for each base skill, hang on the wall north, every 3 tiles from (84, 109), each assigned to "Ada"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "icons-wall-11"
@@ -479,7 +614,7 @@ Feature: Colonist Name Plates - look states
   @looks @master-save
   Scenario: Look - a selected blank sign and its buttons
     Given a name sign "A" hangs on the wall north of (100, 109)
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     When I select sign "A"
     And the game runs for 5 ticks
@@ -490,7 +625,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall north of (100, 109)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     When I select sign "A"
     And the game runs for 5 ticks
@@ -531,7 +666,7 @@ Feature: Colonist Name Plates - look states
     And I assign "Ada" to sign "A"
     And "Ada" leaves the map in a caravan
     And the game runs for 60 ticks
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 11
     When I click sign "A"
     Then I take a screenshot "away-note"

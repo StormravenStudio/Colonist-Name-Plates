@@ -1,3 +1,4 @@
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -7,6 +8,14 @@ namespace ColonistNamePlates
     public class Building_NameSign : Building
     {
         private CompNameSign sign;
+
+        /// <summary>The wall tile the sign hangs on.</summary>
+        public IntVec3 WallCell => Position + Rotation.FacingCell;
+
+        /// <summary>How far the picture is moved from where the def puts it, because another sign
+        /// hangs on the same wall tile (research R13). Kept up to date by the map's register, never
+        /// saved.</summary>
+        internal Vector3 SharedShift { get; private set; }
 
         /// <summary>The board on the map (x and y are map x and z), for drawing and hit tests.</summary>
         public Rect BoardRect => SignExtension.BoardRectFor(this);
@@ -22,6 +31,51 @@ namespace ColonistNamePlates
         {
             Map.GetComponent<MapComponent_NameSigns>().Deregister(sign);
             base.DeSpawn(mode);
+        }
+
+        /// <summary>Moves the picture to suit the signs on the same wall tile, and has it printed
+        /// again if that moved it.</summary>
+        /// <param name="shared">Another sign hangs on the same wall tile.</param>
+        /// <param name="northThere">A sign facing north hangs on it.</param>
+        internal void FitOnWall(bool shared, bool northThere)
+        {
+            Vector3 shift = Vector3.zero;
+            if (Rotation == Rot4.South && northThere)
+            {
+                shift.z = SignConstants.SouthSharedRaiseTiles;
+            }
+            else if (shared && Rotation.IsHorizontal)
+            {
+                // Back from the wall tile's middle, towards the sign's own side.
+                shift.x = -Rotation.FacingCell.x * SignConstants.SideSharedShiftTiles;
+            }
+
+            if (shift != SharedShift)
+            {
+                SharedShift = shift;
+                DirtyMapMesh(Map);
+            }
+        }
+
+        // The game's graphic knows only the def's offset, so a moved picture is printed here, as
+        // Graphic.Print does it.
+        public override void Print(SectionLayer layer)
+        {
+            if (SharedShift == Vector3.zero)
+            {
+                base.Print(layer);
+                return;
+            }
+
+            Graphic graphic = Graphic;
+            Graphic.TryGetTextureAtlasReplacementInfo(graphic.MatAt(Rotation, this), def.category.ToAtlasGroup(),
+                false, true, out Material material, out Vector2[] uvs, out Color32 colour);
+            Printer_Plane.PrintPlane(layer, this.TrueCenter() + graphic.DrawOffset(Rotation) + SharedShift,
+                graphic.drawSize, material, 0f, false, uvs, new[] { colour, colour, colour, colour });
+            for (int i = 0; i < AllComps.Count; i++)
+            {
+                AllComps[i].PostPrintOnto(layer);
+            }
         }
 
         public override void DrawGUIOverlay()

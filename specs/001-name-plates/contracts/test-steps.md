@@ -39,6 +39,10 @@ Same approach as Animal Gacha Machine's master save.
 - `the game would select the {string} first at (x, z)`: what the game's own selection finds first at
   the cell's centre (`GenUI.ThingsUnderMouse`), since a click left to the game selects nothing in a test
 - `the boards of signs {string} do not overlap`: compare `Building_NameSign.BoardRect`, each pair
+- `the board of sign {string} lies wholly on the tile (x, z)`: all of `BoardRect` is inside that
+  tile's square (edges may touch)
+- `the board of sign {string} reaches past the tile (x, z)`: some of `BoardRect` is outside that
+  tile's square
 
 **Placing and building**
 
@@ -54,6 +58,8 @@ Same approach as Animal Gacha Machine's master save.
 - `the cell (x, z) holds a {string}`, `... holds no {string}`,
   `... is standable with no added walking cost`
 - `the wall at (x, z) is destroyed`
+- `the wall from (x, z) to (x, z) is made of {string}`: replaces the test map's wooden wall pieces
+  with that stuff (for example `BlocksGranite`); use before hanging signs
 - `I note the wood on the map`, `exactly {int} wood has been used up`
 - `the build menu tab {string} offers {string}`, `def {string} needs no research`,
   `def {string} costs exactly {int} {string}` (and nothing else),

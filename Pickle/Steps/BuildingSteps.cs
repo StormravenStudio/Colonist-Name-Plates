@@ -123,6 +123,34 @@ namespace ColonistNamePlates.Steps
             });
         }
 
+        // On the loaded map only; the master save is not written.
+        [Given("the wall from \\({int}, {int}\\) to \\({int}, {int}\\) is made of {string}")]
+        public Task WallStuff(PickleContext ctx, int x1, int z1, int x2, int z2, string stuffName)
+        {
+            return OnMain(() =>
+            {
+                Map map = RequireMap(ctx);
+                CellRect cells = CellRect.FromLimits(Cell(ctx, x1, z1), Cell(ctx, x2, z2));
+                ThingDef stuff = Def(ctx, stuffName);
+                ctx.Require(stuff.IsStuff && stuff.stuffProps.CanMake(ThingDefOf.Wall), $"a wall can't be made of {stuffName}");
+                // Taking a wall away takes its signs with it.
+                ctx.Require(!map.GetComponent<MapComponent_NameSigns>().Signs
+                        .Any(s => s.parent is Building_NameSign sign && cells.Contains(sign.WallCell)),
+                    $"a sign already hangs on the wall from ({x1}, {z1}) to ({x2}, {z2})");
+
+                List<Building> walls = cells.Cells.Select(c => c.GetEdifice(map))
+                    .Where(b => b != null && b.def == ThingDefOf.Wall).ToList();
+                ctx.Require(walls.Count > 0, $"there is no wall from ({x1}, {z1}) to ({x2}, {z2})");
+                foreach (Building old in walls)
+                {
+                    Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, stuff);
+                    wall.SetFaction(old.Faction);
+                    // Spawning over a wall takes the old one away.
+                    GenSpawn.Spawn(wall, old.Position, map);
+                }
+            });
+        }
+
         // ====================================================================================
         // Work by a real colonist
         // ====================================================================================

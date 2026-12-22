@@ -54,6 +54,14 @@ namespace ColonistNamePlates
         /// double-click.</summary>
         public const float DoubleClickSlackPixels = 8f;
 
+        /// <summary>How far up, in tiles, a south sign's picture moves when a north sign hangs on the
+        /// same wall tile, so both boards show (research R13).</summary>
+        public const float SouthSharedRaiseTiles = 0.63f;
+
+        /// <summary>How far, in tiles, an east or west sign's picture moves back to its own side when
+        /// another sign hangs on the same wall tile (research R13).</summary>
+        public const float SideSharedShiftTiles = 0.5f;
+
         /// <summary>Height of the game's row of main buttons along the bottom of the
         /// screen.</summary>
         public const float MainButtonsHeightPixels = 36f;

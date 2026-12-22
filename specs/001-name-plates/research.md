@@ -33,6 +33,8 @@ boards had 0.66 of a tile in common. Signs back to back on a left-right wall had
 common with the picture moved 0.9; code review (2026-12-22) changed north and south to 0.87, which
 leaves their boards just apart. Their writing is taller than the boards and is moved apart (R8).
 
+**Superseded by R13** for a sign alone on its wall piece; still the rule for two on an up-down wall.
+
 **Decision** (2026-12-22): east and west pictures move only 0.5 of a tile, so the sign hangs out from
 the wall on its own side, as its bracket art shows. The boards then span x 124.57 to 125.43 and 125.57
 to 126.43. These spans are worked out from the def; the look is still to be seen in game (T047).
@@ -96,8 +98,7 @@ targeter is busy.
 
 **Decision**: test the pointer against the drawn board, not only the tile.
 
-A wall attachment occupies the tile in front of the wall but is drawn on the wall (wholly on a
-left-right wall, half on an up-down one). Going by tiles alone, clicking the visible board could select
+A wall attachment occupies the tile in front of the wall but is drawn on the wall (R13). Going by tiles alone, clicking the visible board could select
 the wall.
 
 - **Wall sign**: the pointer is on the board's rectangle. Its own tile also counts when nothing else
@@ -269,6 +270,38 @@ Checked with 100 signs in view against the same colony without them.
 No patches. Harmony stays a listed dependency, as the PRD says, and the entry point stays ready. If a
 playtest shows a click conflict that can't be solved from outside, R1's prefix is the fallback, and
 the plan is updated first.
+
+## R13. Where the board sits (art round 1, 2026-12-22)
+
+The customer wants the board on the wall, not over the floor. A look at the game showed two causes: the
+round 1 mock-up drew the sign half a tile too low, and in game the board also reached about 0.1 of a
+tile over the floor, because the def's board rectangle was about 0.06 of a tile higher than the painted
+board.
+
+**Decision**: the picture is centred on the wall piece in all four directions, so the whole sign lies
+within that tile. Positions below are the picture's centre from the wall piece's centre, in tiles.
+
+| Sign | Alone on its wall piece | Sharing it |
+|---|---|---|
+| wall above (north) | (0, -0.01) | the same |
+| wall below (south) | (0, -0.01) | (0, 0.62) when a north sign is opposite |
+| wall right (east) | (0, 0) | (-0.5, 0) with any other sign on that piece |
+| wall left (west) | (0, 0) | (0.5, 0) with any other sign on that piece |
+
+- The painted board is at the same place in all four pictures: 122 by 76 of 128 pixels, its centre
+  0.18 of a tile below the picture's centre. North and south are the same picture.
+- With north and south opposite each other, the south board covers the north sign's beam, so they look
+  like two boards under one beam. The south sign is printed a little higher so it always wins.
+- The position is worked out when a sign on that piece is put up or taken down, and kept. Those signs
+  are then printed again. Drawing, clicks and the writing's layout all use the same position. Nothing is
+  added per frame.
+- Known limit: on a wall corner or a single wall piece, a north or south sign and an east or west one
+  still overlap by half. Both can be seen and clicked.
+
+**Alternatives considered**
+- Always half out on up-down walls, as before: the board is over the floor, which she doesn't want.
+- Fixed positions, all on the wall: two signs on the same piece cover each other.
+- Refusing the second sign: breaks "either side of a wall".
 
 ## R12. Testing
 

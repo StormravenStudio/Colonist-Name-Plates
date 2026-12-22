@@ -60,7 +60,8 @@ Feature: Colonist Name Plates - the wall sign
     Then sign "A" is drawn with the texture "ColonistNamePlates/NameSign_east"
     And sign "B" is drawn with the texture "ColonistNamePlates/NameSign_west"
 
-  # East and west boards hang out from the wall, so two signs sharing a wall tile stay apart.
+  # Two signs sharing a piece of an up-down wall each hang out half a tile, on their own side, so
+  # they stay apart. A sign alone on its wall piece has its board on the wall (FR-004, below).
   @us1 @master-save
   Scenario: US1-3 - signs back to back on an up-down wall have separate boards and separate clicks
     Given a name sign "A" hangs on the wall east of (124, 90)
@@ -76,8 +77,8 @@ Feature: Colonist Name Plates - the wall sign
     Then only the colonist "Bram" is selected
     And the camera has not moved or zoomed
 
-  # The east board reaches part of the way over its own tile: the board is the sign, the rest of the
-  # tile (its centre included) is whatever stands there.
+  # Alone on its wall piece the board is on the wall, not over the chair's tile: the board is the
+  # sign, and the sign's own tile is whatever stands there.
   @us1 @fr-021 @master-save
   Scenario: US1-3 - a chair under an east-facing sign keeps its tile and the board still selects
     Given a name sign "A" hangs on the wall east of (124, 90)
@@ -94,6 +95,104 @@ Feature: Colonist Name Plates - the wall sign
     And only the colonist "Ada" is selected
     And the camera has not moved or zoomed
     And the cell (124, 90) holds a "CNP_NameSign"
+
+  # Back to back, each board is partly over the tile beside the wall. The rest of that tile, its
+  # centre included, is still the chair's.
+  @us1 @fr-021 @master-save
+  Scenario: US1-3 - a chair under one of two back-to-back signs still gets a click at its tile's centre
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And a finished "DiningChair" is put at (124, 90)
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    Then the board of sign "A" reaches past the tile (125, 90)
+    When I click the cell (124, 90)
+    Then the click was left to the game
+    And nothing is selected
+    And the game would select the "DiningChair" first at (124, 90)
+    When I click sign "A"
+    Then the click was taken by a sign
+    And only the colonist "Ada" is selected
+    And the camera has not moved or zoomed
+
+  # ---------------------------------------------------------------------------------------------
+  # Where the board sits (FR-004): on the wall, unless the sign shares its wall piece
+  # ---------------------------------------------------------------------------------------------
+
+  @us1 @fr-004 @master-save
+  Scenario: FR-004 - alone, a sign with the wall above it on screen has its board wholly on the wall
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    Then the board of sign "A" lies wholly on the tile (100, 110)
+
+  @us1 @fr-004 @master-save
+  Scenario: FR-004 - alone, a sign with the wall below it on screen has its board wholly on the wall
+    Given a name sign "A" hangs on the wall south of (100, 111)
+    Then the board of sign "A" lies wholly on the tile (100, 110)
+
+  @us1 @fr-004 @master-save
+  Scenario: FR-004 - alone, a sign with the wall to its right has its board wholly on the wall
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    Then the board of sign "A" lies wholly on the tile (125, 90)
+
+  @us1 @fr-004 @master-save
+  Scenario: FR-004 - alone, a sign with the wall to its left has its board wholly on the wall
+    Given a name sign "A" hangs on the wall west of (126, 90)
+    Then the board of sign "A" lies wholly on the tile (125, 90)
+
+  @us1 @fr-004 @master-save
+  Scenario: FR-004 - on an up-down wall signs hang out only while they share the wall piece
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    Then the board of sign "A" lies wholly on the tile (125, 90)
+    Given a name sign "B" hangs on the wall west of (126, 90)
+    Then the board of sign "A" reaches past the tile (125, 90)
+    And the board of sign "B" reaches past the tile (125, 90)
+    And the boards of signs "A, B" do not overlap
+    When sign "B" is destroyed by damage
+    Then the board of sign "A" lies wholly on the tile (125, 90)
+
+  # A is the sign with the wall above it, B the one with the wall below it. B hangs first, so it has
+  # to move when A arrives.
+  @us1 @fr-004 @master-save
+  Scenario: FR-004 - on a left-right wall only the sign with the wall below it moves, and it moves back
+    Given a name sign "B" hangs on the wall south of (100, 111)
+    Then the board of sign "B" lies wholly on the tile (100, 110)
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    Then the board of sign "A" lies wholly on the tile (100, 110)
+    And the board of sign "B" reaches past the tile (100, 110)
+    And the boards of signs "A, B" do not overlap
+    When I click sign "A"
+    Then only the colonist "Ada" is selected
+    When I click sign "B"
+    Then only the colonist "Bram" is selected
+    And the camera has not moved or zoomed
+    When sign "A" is destroyed by damage
+    Then the board of sign "B" lies wholly on the tile (100, 110)
+
+  # A and B are back to back on the left-right wall, C and D on the up-down wall.
+  @us1 @fr-004 @fr-022 @master-save
+  Scenario: FR-004 - where the boards sit is the same after saving and loading
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall south of (100, 111)
+    And a name sign "C" hangs on the wall east of (124, 90)
+    And a name sign "D" hangs on the wall west of (126, 90)
+    When I save and reload the game
+    Then the board of sign "A" lies wholly on the tile (100, 110)
+    And the board of sign "B" reaches past the tile (100, 110)
+    And the boards of signs "A, B" do not overlap
+    And the board of sign "C" reaches past the tile (125, 90)
+    And the board of sign "D" reaches past the tile (125, 90)
+    And the boards of signs "C, D" do not overlap
+    When sign "A" is destroyed by damage
+    Then the board of sign "B" lies wholly on the tile (100, 110)
+    When sign "D" is destroyed by damage
+    Then the board of sign "C" lies wholly on the tile (125, 90)
+    And the master test save "nameplates-base" was not changed
 
   @us1 @master-save @slow @timeout:600
   Scenario: US1-4 - a workbench ordered beneath a sign can be built there and the sign stays

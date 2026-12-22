@@ -13,16 +13,17 @@
     <graphicData>
       <texPath>ColonistNamePlates/NameSign</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <!-- The rotation faces the wall, so each offset moves the picture onto the wall. The height part
-           puts it above the wall while the altitude layer below stays under other buildings, which is
-           the order the game picks clicked things in (research R2).
-           East and west hang out from the wall, half on it (0.5, not 0.9), so back-to-back signs on an
-           up-down wall each keep their own half. North and south move 0.87, so back-to-back boards on
-           a left-right wall don't overlap either. -->
-      <drawOffsetNorth>(0,0.75,0.87)</drawOffsetNorth>
-      <drawOffsetSouth>(0,0.75,-0.87)</drawOffsetSouth>
-      <drawOffsetEast>(0.5,0.75,0)</drawOffsetEast>
-      <drawOffsetWest>(-0.5,0.75,0)</drawOffsetWest>
+      <!-- The rotation faces the wall, so each offset moves the picture onto the wall. These are for a
+           sign alone on its wall tile, and also what the ghost and blueprint use: the picture is
+           centred on the wall tile. A sign sharing the tile is moved further in code
+           (Building_NameSign, research R13).
+           The height part puts it above the wall while the altitude layer below stays under other
+           buildings, which is the order the game picks clicked things in (research R2). South is a
+           touch higher, so its board is drawn over the beam of a north sign opposite. -->
+      <drawOffsetNorth>(0,0.75,0.99)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0.76,-1.01)</drawOffsetSouth>
+      <drawOffsetEast>(1,0.75,0)</drawOffsetEast>
+      <drawOffsetWest>(-1,0.75,0)</drawOffsetWest>
       <damageData>
         <enabled>false</enabled>
       </damageData>
@@ -62,24 +63,11 @@
       </li>
     </comps>
     <modExtensions>
-      <!-- The wooden board inside each picture: centre from the picture's centre and size, in tiles. -->
+      <!-- The wooden board inside the pictures, the same in all four: centre from the picture's
+           centre and size, in tiles. The painted board is 122x76 of 128 pixels. -->
       <li Class="ColonistNamePlates.SignExtension">
-        <north>
-          <center>(0,-0.117)</center>
-          <size>(0.875,0.516)</size>
-        </north>
-        <south>
-          <center>(0,0.14)</center>
-          <size>(0.844,0.5)</size>
-        </south>
-        <east>
-          <center>(0,-0.133)</center>
-          <size>(0.86,0.484)</size>
-        </east>
-        <west>
-          <center>(0,-0.133)</center>
-          <size>(0.86,0.484)</size>
-        </west>
+        <center>(0,-0.18)</center>
+        <size>(0.92,0.55)</size>
       </li>
     </modExtensions>
   </ThingDef>
@@ -138,10 +126,8 @@
     </comps>
     <modExtensions>
       <li Class="ColonistNamePlates.SignExtension">
-        <north>
-          <center>(0,0)</center>
-          <size>(1.81,0.81)</size>
-        </north>
+        <center>(0,0)</center>
+        <size>(1.81,0.81)</size>
       </li>
     </modExtensions>
   </ThingDef>
