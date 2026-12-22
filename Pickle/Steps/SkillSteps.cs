@@ -45,15 +45,23 @@ namespace ColonistNamePlates.Steps
             {
                 Pawn pawn = Pawn(ctx, name);
                 SkillDef def = Skill(ctx, skill);
-                BackstorySlot preferred = pawn.DevelopmentalStage.Adult() ? BackstorySlot.Adulthood : BackstorySlot.Childhood;
+                bool adult = pawn.DevelopmentalStage.Adult();
+                BackstorySlot preferred = adult ? BackstorySlot.Adulthood : BackstorySlot.Childhood;
+                // The game rules a skill out by the skill's own work tags, or else when every kind
+                // of work that uses it is ruled out (SkillDef.IsDisabled).
+                List<WorkTypeDef> work = DefDatabase<WorkTypeDef>.AllDefsListForReading
+                    .Where(w => w.relevantSkills.Contains(def))
+                    .ToList();
                 BackstoryDef backstory = DefDatabase<BackstoryDef>.AllDefsListForReading
-                    .Where(b => (b.workDisables & def.disablingWorkTags) != WorkTags.None)
+                    .Where(b => (b.workDisables & def.disablingWorkTags) != WorkTags.None
+                        || (work.Count > 0 && work.All(w => (w.workTags & b.workDisables) != WorkTags.None)))
                     .OrderBy(b => b.slot == preferred ? 0 : 1)
                     .ThenBy(b => b.defName, StringComparer.Ordinal)
                     .FirstOrDefault();
                 ctx.Require(backstory != null, $"no backstory rules out {skill}");
 
-                if (backstory.slot == BackstorySlot.Adulthood)
+                // A child only has a childhood, so whatever fits goes there.
+                if (adult && backstory.slot == BackstorySlot.Adulthood)
                 {
                     pawn.story.Adulthood = backstory;
                 }
