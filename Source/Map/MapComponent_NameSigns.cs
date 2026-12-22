@@ -225,7 +225,7 @@ namespace ColonistNamePlates
         public void Register(CompNameSign sign)
         {
             signs.Add(sign);
-            FitOnWall(sign);
+            FitWallSigns(sign);
             neighboursChanged = true;
             placementChanged = true;
             sign.RefreshContents();
@@ -234,14 +234,15 @@ namespace ColonistNamePlates
         public void Deregister(CompNameSign sign)
         {
             signs.Remove(sign);
-            FitOnWall(sign);
+            FitWallSigns(sign);
             neighboursChanged = true;
             placementChanged = true;
         }
 
-        // Places every registered wall sign on the wall tile of one that came or went (research
-        // R13). One that is leaving is already off the register, so it doesn't count.
-        private void FitOnWall(CompNameSign changed)
+        // Places every registered wall sign that one which came or went can matter to: those on its
+        // wall tile and those over its own (research R14). One that is leaving is already off the
+        // register, so it doesn't count.
+        private void FitWallSigns(CompNameSign changed)
         {
             if (!(changed.parent is Building_NameSign cameOrWent))
             {
@@ -249,24 +250,41 @@ namespace ColonistNamePlates
             }
 
             IntVec3 wall = cameOrWent.WallCell;
-            int count = 0;
-            bool northThere = false;
+            IntVec3 tile = cameOrWent.Position;
             for (int i = 0; i < signs.Count; i++)
             {
-                if (signs[i].parent is Building_NameSign there && there.WallCell == wall)
+                if (signs[i].parent is Building_NameSign there && (there.WallCell == wall || there.Position == tile))
                 {
-                    count++;
-                    northThere |= there.Rotation == Rot4.North;
+                    there.FitBeside(there.Rotation == Rot4.South && NorthSignOn(there.WallCell),
+                        there.Rotation.IsHorizontal && SignOver(there.Position, there.Rotation.Opposite));
+                }
+            }
+        }
+
+        private bool NorthSignOn(IntVec3 wall)
+        {
+            for (int i = 0; i < signs.Count; i++)
+            {
+                if (signs[i].parent is Building_NameSign sign && sign.Rotation == Rot4.North && sign.WallCell == wall)
+                {
+                    return true;
                 }
             }
 
+            return false;
+        }
+
+        private bool SignOver(IntVec3 tile, Rot4 rotation)
+        {
             for (int i = 0; i < signs.Count; i++)
             {
-                if (signs[i].parent is Building_NameSign there && there.WallCell == wall)
+                if (signs[i].parent is Building_NameSign sign && sign.Rotation == rotation && sign.Position == tile)
                 {
-                    there.FitOnWall(count > 1, northThere);
+                    return true;
                 }
             }
+
+            return false;
         }
 
         /// <summary>Something a sign shows changed, so where the writing goes may have too.</summary>
@@ -300,7 +318,9 @@ namespace ColonistNamePlates
                 Rect board = SignExtension.BoardRectFor(signs[i].parent);
                 contents.Layout(style, pixelsPerTile, board.size, signs[i].MaxWidthTiles);
                 placed.Add(contents);
-                wanted.Add(new Rect(board.center * pixelsPerTile - contents.Size / 2f, contents.Size));
+                Vector2 middle = board.center * pixelsPerTile;
+                middle.y -= SignPainter.Drop(signs[i].parent, contents.Size.y, board.height * pixelsPerTile);
+                wanted.Add(new Rect(middle - contents.Size / 2f, contents.Size));
             }
 
             float[] shifts = SignStacking.Shifts(wanted);

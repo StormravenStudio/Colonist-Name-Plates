@@ -53,6 +53,98 @@ namespace ColonistNamePlates.Steps
             return OnMain(() => Click(ctx, Cell(ctx, x, z).ToVector3Shifted(), false));
         }
 
+        [When("I click the cell \\({int}, {int}\\) off centre by \\({int}, {int}\\) hundredths")]
+        public Task ClickCellOffCentre(PickleContext ctx, int x, int z, int east, int north)
+        {
+            return OnMain(() => Click(ctx,
+                Cell(ctx, x, z).ToVector3Shifted() + new Vector3(east / 100f, 0f, north / 100f), false));
+        }
+
+        [Then("the board of sign {string} spans {int} to {int} across and {int} to {int} up, in hundredths of a tile from the centre of \\({int}, {int}\\)")]
+        public Task BoardSpans(PickleContext ctx, string letter, int left, int right, int bottom, int top, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                Rect board = ((Building_NameSign)Sign(ctx, letter).parent).BoardRect;
+                Vector3 centre = Cell(ctx, x, z).ToVector3Shifted();
+                float[] found =
+                {
+                    (board.xMin - centre.x) * 100f, (board.xMax - centre.x) * 100f,
+                    (board.yMin - centre.z) * 100f, (board.yMax - centre.z) * 100f,
+                };
+                int[] wanted = { left, right, bottom, top };
+                ctx.Assert(Enumerable.Range(0, 4).All(i => Mathf.Abs(found[i] - wanted[i]) <= 2f),
+                    $"the board of \"{letter}\" spans {found[0]:0.#} to {found[1]:0.#} across and {found[2]:0.#} to {found[3]:0.#} up");
+            });
+        }
+
+        [Then("sign {string} draws its writing with no backing")]
+        public Task NoBacking(PickleContext ctx, string letter)
+        {
+            return AssertBacking(ctx, letter, SignBacking.None);
+        }
+
+        [Then("sign {string} draws its writing on a {word} backing")]
+        public Task OnBacking(PickleContext ctx, string letter, string word)
+        {
+            ctx.Require(word == "wood" || word == "grey", $"\"{word}\" is not wood or grey");
+            return AssertBacking(ctx, letter, word == "wood" ? SignBacking.Wood : SignBacking.Grey);
+        }
+
+        [Then("the writing on sign {string} starts at the top of its board")]
+        public async Task WritingAtTop(PickleContext ctx, string letter)
+        {
+            await ctx.WaitFrames(5);
+            await OnMain(() =>
+            {
+                DrawnContents drawn = FreshDrawing(ctx, letter);
+                Rect board = BoardOnScreen(ctx, letter);
+                ctx.Assert(drawn.Rect.height > board.height + 3f,
+                    $"the writing on \"{letter}\" {drawn.Rect} is not taller than the board {board}");
+                ctx.Assert(Mathf.Abs(drawn.Rect.yMin - board.yMin) <= 1.5f,
+                    $"the writing on \"{letter}\" {drawn.Rect} does not start at the top of the board {board}");
+            });
+        }
+
+        [Then("the writing on sign {string} is centred on its board")]
+        public async Task WritingCentred(PickleContext ctx, string letter)
+        {
+            await ctx.WaitFrames(5);
+            await OnMain(() =>
+            {
+                DrawnContents drawn = FreshDrawing(ctx, letter);
+                Rect board = BoardOnScreen(ctx, letter);
+                ctx.Assert(drawn.Rect.height > board.height + 3f,
+                    $"the writing on \"{letter}\" {drawn.Rect} is not taller than the board {board}");
+                ctx.Assert(Mathf.Abs(drawn.Rect.center.y - board.center.y) <= 1.5f,
+                    $"the writing on \"{letter}\" {drawn.Rect} is not centred on the board {board}");
+            });
+        }
+
+        [Then("the writing on sign {string} is between {int} and {int} hundredths of a tile wide")]
+        public async Task WritingWidth(PickleContext ctx, string letter, int least, int most)
+        {
+            await ctx.WaitFrames(5);
+            await OnMain(() =>
+            {
+                float width = FreshDrawing(ctx, letter).Rect.width / Find.CameraDriver.CellSizePixels * 100f;
+                ctx.Assert(width >= least && width <= most,
+                    $"the writing on \"{letter}\" is {width:0.#} hundredths of a tile wide");
+            });
+        }
+
+        [Then("the menu icon of def {string} is the texture {string}")]
+        public Task MenuIcon(PickleContext ctx, string defName, string path)
+        {
+            return OnMain(() =>
+            {
+                Texture2D expected = ContentFinder<Texture2D>.Get(path, false);
+                ctx.Assert(expected != null, $"no texture at \"{path}\"");
+                Texture2D icon = Def(ctx, defName).uiIcon;
+                ctx.Assert(icon == expected, $"the menu icon of {defName} is \"{icon?.name}\"");
+            });
+        }
+
         [When("I double-click sign {string}")]
         public Task DoubleClickSign(PickleContext ctx, string letter)
         {
@@ -399,6 +491,34 @@ namespace ColonistNamePlates.Steps
         {
             return sign.parent.GetGizmos().OfType<Command>()
                 .FirstOrDefault(c => string.Equals(c.Label, label, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>What is painted on the sign now, with a name. Main thread only.</summary>
+        private static DrawnContents FreshDrawing(PickleContext ctx, string letter)
+        {
+            DrawnContents drawn = Sign(ctx, letter).DrawnContents;
+            ctx.Assert(drawn != null && !drawn.Name.NullOrEmpty(), $"sign \"{letter}\" has no name drawn");
+            ctx.Assert(Time.frameCount - drawn.Frame <= 2, $"sign \"{letter}\" is not being painted");
+            return drawn;
+        }
+
+        private static Rect BoardOnScreen(PickleContext ctx, string letter)
+        {
+            Rect board = ((Building_NameSign)Sign(ctx, letter).parent).BoardRect;
+            Vector2 low = new Vector3(board.xMin, 0f, board.yMin).MapToUIPosition();
+            Vector2 high = new Vector3(board.xMax, 0f, board.yMax).MapToUIPosition();
+            // Screen y grows downwards.
+            return Rect.MinMaxRect(low.x, high.y, high.x, low.y);
+        }
+
+        private static async Task AssertBacking(PickleContext ctx, string letter, SignBacking wanted)
+        {
+            await ctx.WaitFrames(5);
+            await OnMain(() =>
+            {
+                SignBacking backing = FreshDrawing(ctx, letter).Backing;
+                ctx.Assert(backing == wanted, $"the backing of sign \"{letter}\" is {backing}, not {wanted}");
+            });
         }
 
         private static string DrawnName(PickleContext ctx, CompNameSign sign, string letter)

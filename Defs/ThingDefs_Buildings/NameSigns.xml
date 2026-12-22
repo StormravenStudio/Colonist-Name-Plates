@@ -13,22 +13,24 @@
     <graphicData>
       <texPath>ColonistNamePlates/NameSign</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <!-- The rotation faces the wall, so each offset moves the picture onto the wall. These are for a
-           sign alone on its wall tile, and also what the ghost and blueprint use: the picture is
-           centred on the wall tile. A sign sharing the tile is moved further in code
-           (Building_NameSign, research R13).
+      <drawSize>(1.25,1.25)</drawSize>
+      <!-- The rotation faces the wall. Facing north or south the picture is centred on the wall tile;
+           facing east or west it stays over the sign's own tile, 0.06 towards the wall, where only the
+           arm's end reaches. These are for a sign with nothing to make room for, and also what the
+           ghost and blueprint use. Others are moved further in code (Building_NameSign,
+           research R14).
            The height part puts it above the wall while the altitude layer below stays under other
-           buildings, which is the order the game picks clicked things in (research R2). South is a
-           touch higher, so its board is drawn over the beam of a north sign opposite. -->
-      <drawOffsetNorth>(0,0.75,0.99)</drawOffsetNorth>
-      <drawOffsetSouth>(0,0.76,-1.01)</drawOffsetSouth>
-      <drawOffsetEast>(1,0.75,0)</drawOffsetEast>
-      <drawOffsetWest>(-1,0.75,0)</drawOffsetWest>
+           buildings, which is the order the game picks clicked things in (research R2). -->
+      <drawOffsetNorth>(0,0.75,1)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0.76,-1)</drawOffsetSouth>
+      <drawOffsetEast>(0.06,0.75,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.06,0.75,0)</drawOffsetWest>
       <damageData>
         <enabled>false</enabled>
       </damageData>
     </graphicData>
-    <uiIconPath>ColonistNamePlates/NameSign_north</uiIconPath>
+    <!-- The up-down wall's picture: the plank alone doesn't read as a sign. -->
+    <uiIconPath>ColonistNamePlates/NameSign_east</uiIconPath>
     <altitudeLayer>DoorMoveable</altitudeLayer>
     <drawerType>MapMeshOnly</drawerType>
     <drawGUIOverlay>true</drawGUIOverlay>
@@ -63,11 +65,14 @@
       </li>
     </comps>
     <modExtensions>
-      <!-- The wooden board inside the pictures, the same in all four: centre from the picture's
-           centre and size, in tiles. The painted board is 122x76 of 128 pixels. -->
+      <!-- The plank inside the pictures: centre from the picture's centre and size, in tiles. In the
+           east and west pictures it sits to the side, away from the wall. It is 188x135 of 256
+           pixels, and is also stretched behind longer writing, so these must match the art. -->
       <li Class="ColonistNamePlates.SignExtension">
-        <center>(0,-0.18)</center>
-        <size>(0.92,0.55)</size>
+        <center>(0,-0.11)</center>
+        <centerEast>(-0.10,-0.11)</centerEast>
+        <centerWest>(0.10,-0.11)</centerWest>
+        <size>(0.92,0.66)</size>
       </li>
     </modExtensions>
   </ThingDef>

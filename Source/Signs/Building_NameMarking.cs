@@ -216,25 +216,7 @@ namespace ColonistNamePlates
         {
             base.DrawGUIOverlay();
             SignPainter.Paint(sign, BoardRect, sign.MaxWidthTiles,
-                PawnStandsOnIt() ? SignConstants.PawnFadeAlpha : 1f);
-        }
-
-        // The overlay is drawn over pawns, so the contents fade to let one be seen (research R7).
-        private bool PawnStandsOnIt()
-        {
-            foreach (IntVec3 cell in this.OccupiedRect())
-            {
-                List<Thing> things = Map.thingGrid.ThingsListAtFast(cell);
-                for (int i = 0; i < things.Count; i++)
-                {
-                    if (things[i] is Pawn pawn && !pawn.IsHiddenFromPlayer())
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
+                SignPainter.PawnStandsOn(Map, this.OccupiedRect()) ? SignConstants.PawnFadeAlpha : 1f);
         }
     }
 }

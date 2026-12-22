@@ -4,6 +4,19 @@ using Verse;
 
 namespace ColonistNamePlates
 {
+    /// <summary>What is painted behind a sign's writing.</summary>
+    public enum SignBacking
+    {
+        /// <summary>Nothing: the writing is on the board itself.</summary>
+        None,
+
+        /// <summary>The dark patch under a marking's writing.</summary>
+        Grey,
+
+        /// <summary>A wall sign's plank, stretched to fit.</summary>
+        Wood,
+    }
+
     /// <summary>What was last painted on a sign (contracts/test-hooks.md).</summary>
     public class DrawnContents
     {
@@ -27,6 +40,9 @@ namespace ColonistNamePlates
 
         /// <summary>Painted grey, for a colonist who is away.</summary>
         public bool Grey;
+
+        /// <summary>What was painted behind the writing.</summary>
+        public SignBacking Backing;
 
         /// <summary>The frame it was painted in.</summary>
         public int Frame;

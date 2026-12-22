@@ -25,7 +25,8 @@ namespace ColonistNamePlates
         /// <summary>Brightness of everything on a grey sign.</summary>
         public const float AwayGrey = 0.55f;
 
-        /// <summary>Opacity of a marking's contents while a pawn stands on it (research R7).</summary>
+        /// <summary>Opacity of contents while a pawn stands under them: on a marking, or on the tile
+        /// of a wall sign facing east or west (research R7, R14).</summary>
         public const float PawnFadeAlpha = 0.3f;
 
         /// <summary>Widest a wall sign's contents may grow, in tiles (research R8).</summary>
@@ -55,12 +56,12 @@ namespace ColonistNamePlates
         public const float DoubleClickSlackPixels = 8f;
 
         /// <summary>How far up, in tiles, a south sign's picture moves when a north sign hangs on the
-        /// same wall tile, so both boards show (research R13).</summary>
-        public const float SouthSharedRaiseTiles = 0.63f;
+        /// same wall tile, so both boards show (research R14).</summary>
+        public const float SouthSharedRaiseTiles = 0.68f;
 
-        /// <summary>How far, in tiles, an east or west sign's picture moves back to its own side when
-        /// another sign hangs on the same wall tile (research R13).</summary>
-        public const float SideSharedShiftTiles = 0.5f;
+        /// <summary>How far, in tiles, an east sign's picture moves up and a west one's down when
+        /// both hang over one tile, from facing walls (research R14).</summary>
+        public const float SharedTileShiftTiles = 0.35f;
 
         /// <summary>Height of the game's row of main buttons along the bottom of the
         /// screen.</summary>

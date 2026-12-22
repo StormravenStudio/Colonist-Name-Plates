@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -9,6 +10,35 @@ namespace ColonistNamePlates
     public static class SignPainter
     {
         private static GUIStyle style;
+
+        /// <summary>How far below the board's middle the contents' middle goes, in screen pixels.
+        /// Writing taller than the board of a sign facing east or west starts at the board's top
+        /// edge, so the arm above stays in sight (research R14).</summary>
+        internal static float Drop(Thing sign, float contentsHeight, float boardHeight)
+        {
+            return sign is Building_NameSign && sign.Rotation.IsHorizontal
+                ? Mathf.Max(0f, contentsHeight - boardHeight) / 2f
+                : 0f;
+        }
+
+        // The overlay is drawn over pawns, so contents over a pawn's tile fade to let it be seen
+        // (research R7).
+        internal static bool PawnStandsOn(Map map, CellRect cells)
+        {
+            foreach (IntVec3 cell in cells)
+            {
+                List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    if (things[i] is Pawn pawn && !pawn.IsHiddenFromPlayer())
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
 
         /// <param name="sign">The sign, spawned and in view.</param>
         /// <param name="board">Its board on the map (x and y are map x and z).</param>
@@ -49,7 +79,7 @@ namespace ColonistNamePlates
 
             Vector2 center = (low + high) / 2f;
             // Screen y grows downwards.
-            center.y -= contents.Shift;
+            center.y += Drop(sign.parent, contents.Size.y, low.y - high.y) - contents.Shift;
             Rect rect = new Rect(Mathf.Round(center.x - contents.Size.x / 2f), Mathf.Round(center.y - contents.Size.y / 2f),
                 contents.Size.x, contents.Size.y);
 
@@ -57,9 +87,10 @@ namespace ColonistNamePlates
             GUI.color = new Color(before.r, before.g, before.b, before.a * alpha);
 
             // Writing moved off its board needs the backing as much as writing grown past it.
+            SignBacking backing = SignBacking.None;
             if (contents.PastBoard || Mathf.Abs(contents.Shift) >= 1f)
             {
-                GUI.DrawTexture(rect, TexUI.GrayTextBG);
+                backing = PaintBacking(sign.parent, rect);
             }
 
             // Away: the backing stays, everything written or drawn on it dims.
@@ -78,6 +109,7 @@ namespace ColonistNamePlates
             drawn.Level = null;
             drawn.Flames = 0;
             drawn.Grey = grey;
+            drawn.Backing = backing;
             drawn.Frame = Time.frameCount;
 
             // The name, and under it the skill, as one block in the middle.
@@ -92,6 +124,21 @@ namespace ColonistNamePlates
             }
 
             GUI.color = before;
+        }
+
+        // A wall sign's board stretched to fit, so it looks like a wooden sign at every zoom; the
+        // grey of the game's own labels for a marking.
+        private static SignBacking PaintBacking(Thing sign, Rect rect)
+        {
+            if (sign is Building_NameSign
+                && sign.Graphic.MatAt(sign.Rotation, sign).mainTexture is Texture2D picture)
+            {
+                Widgets.DrawTexturePart(rect, SignExtension.BoardInPicture(sign), picture);
+                return SignBacking.Wood;
+            }
+
+            GUI.DrawTexture(rect, TexUI.GrayTextBG);
+            return SignBacking.Grey;
         }
 
         private static void PaintSkill(SignContents contents, float centerX, float top, bool grey,
