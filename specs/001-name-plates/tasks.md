@@ -10,15 +10,15 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 ## Before code: scenarios
 
-- [ ] T001 Write the scenarios from spec.md and quickstart.md in `Pickle/Features/wall-sign.feature`, `skills.feature`, `floor-marking.feature`, `away-and-gone.feature`, `several-signs.feature`, plus `loads-cleanly.feature` and `looks.feature`, with coverage and the custom steps needed (QA Analyst)
+- [x] T001 Write the scenarios from spec.md and quickstart.md in `Pickle/Features/wall-sign.feature`, `skills.feature`, `floor-marking.feature`, `away-and-gone.feature`, `several-signs.feature`, plus `performance.feature`, `loads-cleanly.feature` and `looks.feature`, with coverage and the custom steps needed, listed in contracts/test-steps.md (QA Analyst)
 
 ## Phase 1: Setup
 
-- [ ] T002 Create `Source/ColonistNamePlates.csproj` as in plan.md: net10.0, output to `Assemblies/`, Krafs reference, Harmony compile-time only, copy to the `Mods` folder without `Pickle/Steps`
+- [ ] T002 Create `Source/ColonistNamePlates.csproj` as in plan.md: net10.0, output to `Assemblies/`, Krafs reference, Harmony compile-time only, copy to the `Mods` folder without `Pickle/Steps`. Add `Pickle/Fixtures/`, `Assemblies/*.pdb`, `Assemblies/*.deps.json` and the same two under `Pickle/Assemblies/` to `.gitignore`
 - [ ] T003 [P] Create `Source/Startup.cs` (entry point, no patches) and `Source/SignConstants.cs` (30-tick check, 0.5 s paused refresh, 10 px smallest font, 30% fade, width limits from R8)
-- [ ] T004 [P] Add plain placeholder textures at every path in contracts/defs-and-text.md under `Textures/ColonistNamePlates/`
+- [ ] T004 [P] Check there is a texture at every path in contracts/defs-and-text.md under `Textures/ColonistNamePlates/`. The first round of art is already there, uncommitted: build with it, but leave it out of every commit until the customer approves it (T044)
 - [ ] T005 [P] Create `Languages/English/Keyed/ColonistNamePlates.xml` with every key in contracts/defs-and-text.md
-- [ ] T006 Create `Pickle/Steps/ColonistNamePlates.Steps.csproj` and `Pickle/Steps/CommonSteps.cs`: build and load a small test save with floor, walls both ways, wood and several colonists (R12)
+- [ ] T006 Create `Pickle/Steps/ColonistNamePlates.Steps.csproj` and `Pickle/Steps/CommonSteps.cs`: build and load a small test save with floor, walls both ways, wood and several colonists (R12), plus the save-and-reload and tick steps. The map is described at the top of `wall-sign.feature`; the steps are in contracts/test-steps.md
 
 ## Phase 2: Foundation and risks
 
@@ -26,8 +26,8 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 - [ ] T007 Create both defs from contracts/defs-and-text.md in `Defs/ThingDefs_Buildings/NameSigns.xml`, with `Source/SignDefOf.cs` and board rectangles per direction in `Source/Signs/SignExtension.cs`
 - [ ] T008 Create `Source/Signs/CompNameSign.cs`: subclass of `CompAssignableToPawn` with candidates, replace on assign, no unassign on despawn or map swap (R3); implements `Sign.Colonist` as defined in data-model.md
-- [ ] T009 Create `Source/Signs/Building_NameSign.cs` and `Source/Signs/Building_NameMarking.cs`, registering with `Source/Map/MapComponent_NameSigns.cs` on spawn and despawn; `BoardRect` from the extension
-- [ ] T010 Create first versions of `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`: name only, font scaled by zoom, smallest size, growth past the board (R7, R8)
+- [ ] T009 Create `Source/Signs/Building_NameSign.cs` and `Source/Signs/Building_NameMarking.cs`, registering with `Source/Map/MapComponent_NameSigns.cs` on spawn and despawn; `BoardRect` from the extension. The map component already refreshes contents every 30 ticks here, since names and levels depend on it before T035 adds the states
+- [ ] T010 Create first versions of `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`: name only, font scaled by zoom, smallest size, growth past the board (R7, R8), and `DrawnContents` for the tests (contracts/test-hooks.md)
 - [ ] T011 Settle the risks in game and write the results into research.md: the click arrives before the selector acts (R1); the board is above walls in all four directions while a bench on the same tile still gets its own clicks (R2); a name reads at camera size 24 (R8). If one fails, stop and update the plan
 - [ ] T012 `loads-cleanly` passes with the base game only and with all DLCs
 
@@ -39,7 +39,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 1.
 
-- [ ] T013 [P] [US1] Steps for building, placing, assigning and clicking in `Pickle/Steps/SignSteps.cs`, recording the camera before and after
+- [ ] T013 [P] [US1] Steps for placing, building by a real colonist, assigning and clicking in `Pickle/Steps/SignSteps.cs`, recording the camera before and after
 - [ ] T014 [US1] Create `Source/Map/SignClicks.cs`: hit test (R2) and the click table for blank and normal signs (R1), with the hooks in contracts/test-hooks.md
 - [ ] T015 [US1] Handle clicks and double-clicks in `MapComponentOnGUI` in `Source/Map/MapComponent_NameSigns.cs` (R1)
 - [ ] T016 [US1] Add the assign and unassign buttons and the inspect text in `Source/Signs/CompNameSign.cs`
@@ -68,7 +68,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 3.
 
-- [ ] T026 [P] [US3] Steps for ordering, cancelling and finishing buildings and floors over a marking, with a real colonist building, in `Pickle/Steps/MarkingSteps.cs`
+- [ ] T026 [P] [US3] Steps for ordering, cancelling and finishing buildings and floors over a marking, reusing the real-colonist building step of T013, in `Pickle/Steps/MarkingSteps.cs`
 - [ ] T027 [P] [US3] Create `Source/Signs/PlaceWorker_NameMarking.cs`: refuse tiles with a building on them, built or ordered (R6)
 - [ ] T028 [US3] Add the delete button and the remembered terrain to `Source/Signs/Building_NameMarking.cs` (R5)
 - [ ] T029 [US3] Listen to `BuildingSpawned` and `TerrainChanged` in `Source/Map/MapComponent_NameSigns.cs`: remove markings built over, with the exceptions in R5, and cancel unfinished marking orders
@@ -82,9 +82,9 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 4.
 
-- [ ] T033 [P] [US4] Steps for caravans, a second map, death, banishing, kidnapping, prison and save and load in `Pickle/Steps/WhereaboutsSteps.cs`
+- [ ] T033 [P] [US4] Steps for caravans, a second map, death, banishing, kidnapping, prison and edited saves in `Pickle/Steps/WhereaboutsSteps.cs`
 - [ ] T034 [P] [US4] Create `Source/Signs/ColonistWhereabouts.cs` with the checks of R4 in that order; implements `Sign.State` as defined in data-model.md
-- [ ] T035 [US4] Run state checks every 30 ticks, and in real time while paused, in `Source/Map/MapComponent_NameSigns.cs`; implements `Sign.Suspected gone` as defined in data-model.md
+- [ ] T035 [US4] Add the state checks to the 30-tick refresh, and in real time while paused, in `Source/Map/MapComponent_NameSigns.cs`; implements `Sign.Suspected gone` as defined in data-model.md
 - [ ] T036 [US4] Draw everything grey in `Source/Drawing/SignPainter.cs`; grey click and away note in `Source/Map/SignClicks.cs`
 - [ ] T037 [US4] Make loading in `Source/Signs/CompNameSign.cs` tolerate a missing colonist or an unknown skill without errors
 - [ ] T038 [US4] `away-and-gone.feature` passes
@@ -101,8 +101,8 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 ## Phase 8: Finish
 
-- [ ] T042 [P] Remaining edge cases from spec.md in `Pickle/Features/` (wall removed, fire, casket, freed slave, temporary colonist, child)
-- [ ] T043 [P] 100-sign frame time compared with none, in `Pickle/Steps/PerformanceSteps.cs` (SC-006, R10)
+- [ ] T042 [P] Two behaviours no scenario covers yet: an unfinished marking order is cancelled when a building finishes over it (R5), and signs keep their colonist when the map is swapped (R3). Add a scenario where Pickle can do it, otherwise a manual check
+- [ ] T043 [P] `performance.feature` passes: 100-sign frame time compared with none, steps in `Pickle/Steps/PerformanceSteps.cs` (SC-006, R10)
 - [ ] T044 Replace the placeholders in `Textures/ColonistNamePlates/` with the art the customer approved (Artist, then Developer)
 - [ ] T045 Code review and security review, findings fixed
 - [ ] T046 Full test run passes, then merge

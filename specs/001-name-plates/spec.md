@@ -21,6 +21,12 @@ Settled by the dev side:
 - Q: Does an away colonist's sign react if they die or are lost while away? → A: Yes, it goes blank, the same as at home.
 - Q: Can babies and children of the colony be assigned? → A: Yes, they are colonists; a skill they can't do shows a dash.
 
+Settled by the dev side while the tests were written:
+
+- Q: A colonist has two signs and is already selected. What does clicking their other sign do? → A: It selects that sign, as FR-019 says: what matters is whether the colonist is selected, not which sign was clicked before.
+- Q: Can a skill be chosen while a sign is blank? → A: Yes. FR-014 covers each sign, so a blank one offers the skill choice too and shows it once someone is assigned.
+- Q: What counts as "no noticeable slowdown" (SC-006) in a test? → A: Average frame time with 100 signs in view is at most 10% above the same map without them.
+
 Answered by the customer:
 
 - Q: How does the player reach a sign that already has a colonist, to change or remove it? → A: The first click selects the colonist; clicking the same sign again selects the sign itself. A quick double-click still just selects the colonist.

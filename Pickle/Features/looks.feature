@@ -1,0 +1,504 @@
+Feature: Colonist Name Plates - look states
+  One scenario per way the signs can look, each ending in named screenshots at camera size 11
+  (close) and 24 (the size a new game starts at), for the Lead Developer's look check (tasks T047,
+  quickstart "Look states"). Run with -Filter @looks. The pictures are the point; the steps before
+  them only put the sign in the state. See wall-sign.feature for the test map.
+
+  Wall signs hang at (100, 109) on the left-right wall unless a scenario says otherwise; markings
+  lie at (100, 100).
+
+  Background:
+    Given the master test save "nameplates-base" is up to date
+    And the save "nameplates-base" is loaded
+    And the loaded map matches the master test map definition
+    And "Ada" has "Crafting" at level 14 with 2 flames
+    And "Bram" has "Crafting" at level 6 with 1 flames
+    And "Cleo" has "Crafting" at level 3 with 0 flames
+
+  # ---------------------------------------------------------------------------------------------
+  # Wall sign in each of the four directions
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - wall sign with the wall above it on screen
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-north-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-north-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with the wall below it on screen
+    Given a name sign "A" hangs on the wall south of (100, 111)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-south-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-south-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with the wall to its right
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (124, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-east-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-east-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with the wall to its left
+    Given a name sign "A" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (126, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-west-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-direction-west-24"
+
+  # ---------------------------------------------------------------------------------------------
+  # Marking on light, dark and patterned floor
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - marking on a light floor
+    Given the floor from (96, 97) to (105, 103) is "SterileTile"
+    And a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-light-floor-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-light-floor-24"
+
+  @looks @master-save
+  Scenario: Look - marking on a dark floor
+    Given the floor from (96, 97) to (105, 103) is "TileSlate"
+    And a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-dark-floor-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-dark-floor-24"
+
+  @looks @master-save
+  Scenario: Look - marking on a patterned floor
+    Given the floor from (96, 97) to (105, 103) is "FlagstoneGranite"
+    And a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-patterned-floor-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-patterned-floor-24"
+
+  # ---------------------------------------------------------------------------------------------
+  # Wall sign: what it shows
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - wall sign blank
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-blank-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-blank-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign, name only
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-name-only-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-name-only-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with a skill and no flame
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Cleo" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-skill-no-flame-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-skill-no-flame-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with a skill and one flame
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Bram" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-skill-one-flame-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-skill-one-flame-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with a skill and two flames
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-skill-two-flames-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-skill-two-flames-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign with a dash
+    Given "Ada" is incapable of the skill "Cooking"
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Cooking"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-dash-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-dash-24"
+
+  @looks @master-save
+  Scenario: Look - wall sign grey
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And "Ada" leaves the map in a caravan
+    And the game runs for 60 ticks
+    Then sign "A" is grey
+    When I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-grey-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-grey-24"
+
+  # ---------------------------------------------------------------------------------------------
+  # Marking: what it shows
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - marking blank
+    Given a name marking "M" lies at (100, 100)
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-blank-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-blank-24"
+
+  @looks @master-save
+  Scenario: Look - marking, name only
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-name-only-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-name-only-24"
+
+  @looks @master-save
+  Scenario: Look - marking with a skill and no flame
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Cleo" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-skill-no-flame-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-skill-no-flame-24"
+
+  @looks @master-save
+  Scenario: Look - marking with a skill and one flame
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Bram" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-skill-one-flame-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-skill-one-flame-24"
+
+  @looks @master-save
+  Scenario: Look - marking with a skill and two flames
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-skill-two-flames-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-skill-two-flames-24"
+
+  @looks @master-save
+  Scenario: Look - marking with a dash
+    Given "Ada" is incapable of the skill "Cooking"
+    And a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Cooking"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-dash-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-dash-24"
+
+  @looks @master-save
+  Scenario: Look - marking grey
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And "Ada" leaves the map in a caravan
+    And the game runs for 60 ticks
+    Then sign "M" is grey
+    When I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-grey-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "marking-grey-24"
+
+  # ---------------------------------------------------------------------------------------------
+  # All twelve icons, long name, neighbours, placing over a marking
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - all twelve icons on wall signs
+    Given twelve name signs, one for each base skill, hang on the wall north, every 3 tiles from (84, 109), each assigned to "Ada"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "icons-wall-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "icons-wall-24"
+
+  @looks @master-save
+  Scenario: Look - all twelve icons on markings
+    Given twelve name markings, one for each base skill, lie in 3 rows of 4 around (100, 100), each assigned to "Ada"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "icons-marking-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "icons-marking-24"
+
+  @looks @master-save
+  Scenario: Look - long names on a wall sign and a marking
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea-Featherstonehaugh"
+    And the colonist "Bram" is renamed with the nickname "Bartholomew"
+    And a name sign "A" hangs on the wall north of (97, 109)
+    And a name sign "B" hangs on the wall north of (103, 109)
+    And a name marking "M" lies at (96, 105)
+    And a name marking "N" lies at (102, 105)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I assign "Ada" to sign "M"
+    And I assign "Bram" to sign "N"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (100, 107)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "long-names-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "long-names-24"
+
+  @looks @master-save
+  Scenario: Look - three signs and three markings on adjacent tiles
+    Given a name sign "A" hangs on the wall north of (99, 109)
+    And a name sign "B" hangs on the wall north of (100, 109)
+    And a name sign "C" hangs on the wall north of (101, 109)
+    And a name marking "M" lies at (97, 105)
+    And a name marking "N" lies at (99, 105)
+    And a name marking "O" lies at (101, 105)
+    And signs "A, B, C" are assigned to "Ada, Bram, Cleo" and show "Crafting"
+    And signs "M, N, O" are assigned to "Ada, Bram, Cleo" and show "Crafting"
+    And I move the camera to (100, 107)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "row-adjacent-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "row-adjacent-24"
+
+  @looks @master-save
+  Scenario: Look - three signs and three markings with a tile between them
+    Given a name sign "A" hangs on the wall north of (98, 109)
+    And a name sign "B" hangs on the wall north of (100, 109)
+    And a name sign "C" hangs on the wall north of (102, 109)
+    And a name marking "M" lies at (96, 105)
+    And a name marking "N" lies at (99, 105)
+    And a name marking "O" lies at (102, 105)
+    And signs "A, B, C" are assigned to "Ada, Bram, Cleo" and show "Crafting"
+    And signs "M, N, O" are assigned to "Ada, Bram, Cleo" and show "Crafting"
+    And I move the camera to (100, 107)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "row-spaced-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "row-spaced-24"
+
+  @looks @master-save
+  Scenario: Look - a workbench being placed over a marking
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    When I hold a "TableStonecutter" ready to place over (101, 100)
+    And the game runs for 5 ticks
+    Then I take a screenshot "placing-over-marking-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "placing-over-marking-24"
+
+  # ---------------------------------------------------------------------------------------------
+  # Extra states not on the quickstart list: things that also change how the mod looks
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - a skill from another mod, shown as a short name
+    Given a test skill from another mod labelled "alchemy" exists
+    And "Ada" has the test skill at level 5 with 1 flames
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And a name marking "M" lies at (100, 106)
+    And I assign "Ada" to sign "A"
+    And I assign "Ada" to sign "M"
+    And I set sign "A" to show the test skill
+    And I set sign "M" to show the test skill
+    And I move the camera to (100, 108)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "modded-skill-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "modded-skill-24"
+
+  @looks @master-save
+  Scenario: Look - a pawn standing on a marking
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I set sign "M" to show "Crafting"
+    And the colonist "Bram" stands at (100, 100)
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "pawn-on-marking-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "pawn-on-marking-24"
+
+  @looks @master-save
+  Scenario: Look - a selected blank sign and its buttons
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    When I select sign "A"
+    And the game runs for 5 ticks
+    Then I take a screenshot "selected-blank-sign"
+
+  @looks @master-save
+  Scenario: Look - a selected assigned sign, its buttons and inspect text
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    When I select sign "A"
+    And the game runs for 5 ticks
+    Then I take a screenshot "selected-assigned-sign"
+
+  @looks @master-save
+  Scenario: Look - a selected marking with its delete button
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    When I select sign "M"
+    And the game runs for 5 ticks
+    Then I take a screenshot "selected-marking"
+
+  @looks @master-save
+  Scenario: Look - the assign window
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I select sign "A"
+    When I press the button "Assign colonist" on sign "A"
+    And the game runs for 5 ticks
+    Then I take a screenshot "assign-window"
+    And I close all dialogs
+
+  @looks @master-save
+  Scenario: Look - the skill list
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I select sign "A"
+    When I open the skill list of sign "A"
+    And the game runs for 5 ticks
+    Then I take a screenshot "skill-list"
+    And I close all dialogs
+
+  @looks @master-save
+  Scenario: Look - the away note
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And "Ada" leaves the map in a caravan
+    And the game runs for 60 ticks
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    When I click sign "A"
+    Then I take a screenshot "away-note"

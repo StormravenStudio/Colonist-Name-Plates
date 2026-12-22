@@ -46,8 +46,9 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 | Edge: floor removed or burned under a marking | Pickle: marking stays |
 | Edge: no sowing, places it can't go | Pickle |
 | Edge: skill's mod removed | Pickle: unknown skill name in the save |
-| Edge: added to an existing save, no DLC | `loads-cleanly` with the base game only. Manual M4 |
-| SC-006 100 signs | Pickle: frame time with and without. Manual M5 |
+| Edge: added to an existing save | Manual M4 |
+| FR-025 no DLC | `loads-cleanly` with the base game only (T012) |
+| SC-006 100 signs | Pickle (`performance.feature`): frame time at most 10% above the same map without signs. Manual M5 |
 
 ## Manual checks
 

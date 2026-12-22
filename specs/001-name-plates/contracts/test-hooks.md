@@ -15,7 +15,8 @@ too, so tests don't exercise a copy.
 | `SignClicks.Click(map, mapPosition, addToSelection)` | one click; returns false when the click isn't ours |
 | `SignClicks.SwallowsDoubleClick(map, mapPosition)` | whether a second quick click is ignored |
 | `Building_NameMarking.DeleteNow()` | the delete button |
-| `Building_NameSign.BoardRect` | the board on the map, for overlap checks |
+| `Building_NameSign.BoardRect` | the board on the map, for hit tests |
+| `CompNameSign.DrawnContents` | what was last painted, on both versions: `Rect` (all of it, including any part past the board), `Name` (as cut), `Icon` or `ShortLabel`, `Level`, `Flames`, `Grey` |
 
 Rules for the steps:
 
@@ -23,4 +24,6 @@ Rules for the steps:
 - Building over a marking uses a real frame completed by a colonist at least once per kind (building,
   floor), not only `GenSpawn`.
 - Click scenarios record the camera position and size before and after.
+- Overlap and cut-name checks read `DrawnContents`, since contents may grow past the board (R8).
+- The steps the scenarios need are listed in [test-steps.md](./test-steps.md).
 - The real mouse path (`MapComponentOnGUI`) is manual check M1.
