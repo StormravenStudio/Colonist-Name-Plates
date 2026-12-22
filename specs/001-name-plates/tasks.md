@@ -104,7 +104,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 - [x] T042 [P] Two behaviours no scenario covers yet: an unfinished marking order is cancelled when a building finishes over it (R5), and signs keep their colonist when the map is swapped (R3). Add a scenario where Pickle can do it, otherwise a manual check. Same for the marking outlines while something is being placed (T030), the fade under a pawn (T031) and removing a layered floor (R5)
 - [x] T043 [P] `performance.feature` passes: 100-sign frame time compared with none, steps in `Pickle/Steps/PerformanceSteps.cs` (SC-006, R10)
-- [ ] T044 Replace the placeholders in `Textures/ColonistNamePlates/` with the art the customer approved (Artist, then Developer)
+- [x] T044 Replace the placeholders in `Textures/ColonistNamePlates/` with the art the customer approved (Artist, then Developer)
 - [x] T045 Code review and security review, findings fixed
 - [x] T045a Art round 1 changes (R13): scenarios (QA Analyst), the wall-below picture with chains (Artist), then the board's position and the shared-piece rule in `Defs/ThingDefs_Buildings/NameSigns.xml`, `Source/Signs/Building_NameSign.cs`, `Source/Signs/SignExtension.cs` and `Source/Map/MapComponent_NameSigns.cs` (Developer). Reviewed, fixes in 5e3464e; all 187 scenarios passed on it (2026-12-22)
 - [x] T045b Art round 2 changes (R14), scenarios: update `wall-sign.feature`, `several-signs.feature` and `looks.feature`, and contracts/test-steps.md (QA Analyst)
@@ -113,7 +113,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T045e Game pictures checked against R14, readability on up-down walls included, then art round 3 to the customer. Found and fixed: the wood backing sampled the wrong part of the sign picture (2df22e7); wall-sign 49/49 and @looks 50/50 after it. Round 3 sent 2026-12-22, approved the same day with shorter names asked for (T045g)
 - [x] T045f Code review and security review of T045d, findings fixed (no code changes needed; the size-24 writing checks still have to run, in T045e)
 - [x] T045g Change C1, wall signs only: a name too long for the board is cut to its first 4 letters and "…" (further only where the room beside is too small) in `Source/Drawing/SignContents.cs`; new name steps (Developer). wall-sign 52/52 and several-signs 11/11; @looks not rerun
-- [ ] T046 Full test run passes, then merge
+- [x] T046 Full test run passes, then merge. 2026-12-22: 201 of 204 in the full run; the 3 failures fell in about a minute when the game drew blank frames, and passed on rerun (several-signs 11/11, performance 1/1). The frame-time comparison is unreliable here (vsync stays on), so M5 is still a check by eye; painting 100 signs took 0.175 ms a frame. Some @looks screenshots from the blank minute are white: T047 takes them again
 - [ ] T047 Look check of every state in quickstart.md against the approved art, at camera sizes 11 and 24
 - [ ] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below
 
