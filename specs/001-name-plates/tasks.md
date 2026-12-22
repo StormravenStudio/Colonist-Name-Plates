@@ -105,7 +105,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T042 [P] Two behaviours no scenario covers yet: an unfinished marking order is cancelled when a building finishes over it (R5), and signs keep their colonist when the map is swapped (R3). Add a scenario where Pickle can do it, otherwise a manual check. Same for the marking outlines while something is being placed (T030), the fade under a pawn (T031) and removing a layered floor (R5)
 - [x] T043 [P] `performance.feature` passes: 100-sign frame time compared with none, steps in `Pickle/Steps/PerformanceSteps.cs` (SC-006, R10)
 - [ ] T044 Replace the placeholders in `Textures/ColonistNamePlates/` with the art the customer approved (Artist, then Developer)
-- [ ] T045 Code review and security review, findings fixed
+- [x] T045 Code review and security review, findings fixed
 - [ ] T046 Full test run passes, then merge
 - [ ] T047 Look check of every state in quickstart.md against the approved art, at camera sizes 11 and 24
 - [ ] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below

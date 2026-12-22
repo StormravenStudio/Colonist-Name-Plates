@@ -227,8 +227,11 @@ consecutive rows with skills, far zoomed out) the writing drifts off its own sig
 of a tile per extra row at the starting zoom; the order is kept, and zooming in puts it back.
 
 **Turned marking** (same review): a gravship landing turns what it carries, rotatable or not. The
-marking is laid two wide again, on the free place at or beside its turned tiles; with none free it
-stays on the western one rather than losing its colonist.
+marking is laid two wide again, on the free place at or beside its turned tiles. A place holding
+another marking is never free. With none free it takes the first place without a marking, whatever
+else is there, and replaces a marking only when every place holds one. Known limit (not seen in
+game): a wall or furniture carried by the same ship and set down after the marking, onto the place
+chosen, removes the marking and its assignment.
 
 **Consequence to tell the customer**: signs on directly adjacent tiles have about 22 pixels each at
 starting zoom, so names are cut there and read in full when zoomed in. Leaving a tile between signs
