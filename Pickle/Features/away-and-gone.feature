@@ -105,6 +105,25 @@ Feature: Colonist Name Plates - colonists who are away or gone
     When "Ada" dies and the game runs for 60 ticks in the same frame
     Then sign "A" is blank
 
+  # A gravship carries buildings from one map to another; they must not be unassigned on the way
+  # (research R3). No DLC needed: the step moves the signs through the same calls.
+  @us4 @edge @master-save @slow @timeout:600
+  Scenario: Edge - signs carried to another map keep their colonist and skill
+    Given a second colony map exists
+    When signs "A, M" are carried to the second colony map as a gravship carries them
+    And the game runs for 60 ticks
+    Then sign "A" is assigned to "Ada"
+    And sign "A" shows the icon of "Crafting"
+    And sign "A" is grey
+    And sign "M" is assigned to "Ada"
+    And sign "M" shows the icon of "Crafting"
+    And sign "M" is grey
+    When "Ada" moves to the second colony map
+    And the game runs for 60 ticks
+    Then sign "A" is in full colour
+    And sign "M" is in full colour
+    And no errors were logged
+
   # ---------------------------------------------------------------------------------------------
   # Gone
   # ---------------------------------------------------------------------------------------------

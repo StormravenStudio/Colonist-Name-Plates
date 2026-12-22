@@ -178,6 +178,35 @@ Feature: Colonist Name Plates - the floor marking
     Then the click was left to the game
     And nothing is selected
 
+  # The writing is painted over pawns, so it fades to let one be seen (research R7).
+  @us3 @edge @master-save
+  Scenario: Edge - the writing fades while a pawn stands on the marking, and comes back after
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    Then sign "M" is painted at full strength
+    When the colonist "Bram" stands at (101, 100)
+    Then sign "M" is painted faded
+    When the colonist "Bram" stands at (105, 100)
+    Then sign "M" is painted at full strength
+
+  # ---------------------------------------------------------------------------------------------
+  # Its outline while placing
+  # ---------------------------------------------------------------------------------------------
+
+  # That the outline really shows above the ghost is look check "placing-over-marking" and manual.
+  @us3 @master-save
+  Scenario: US3-5 - while something is being placed, each marking's outline is drawn on top
+    Given a name marking "M" lies at (100, 100)
+    And a name marking "N" lies at (102, 100)
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    Then the outline of sign "M" is not drawn on top
+    When I hold a "TableStonecutter" ready to place over (101, 100)
+    Then the outline of sign "M" is drawn on top
+    And the outline of sign "N" is drawn on top
+
   # ---------------------------------------------------------------------------------------------
   # Ordering and cancelling keep it
   # ---------------------------------------------------------------------------------------------
@@ -278,6 +307,31 @@ Feature: Colonist Name Plates - the floor marking
     And the cell (101, 100) holds a "CNP_NameMarking"
     And the cell (102, 100) holds a "CNP_NameMarking"
 
+  # A marking that is still only an order (research R5). The table covers (101..103, 100), so it
+  # shares one tile with the marking ordered at (100, 100).
+  @us3 @edge @master-save @slow @timeout:600
+  Scenario: Edge - a building finished over an ordered marking cancels that order
+    Given I order a name marking at (100, 100)
+    And I order a "TableStonecutter" at (102, 100)
+    Then the cell (100, 100) holds a "Blueprint_CNP_NameMarking"
+    When the colonist "Bram" builds the order at (102, 100)
+    Then nothing is designated or ordered at (100, 100)
+    And the cell (100, 100) holds no "CNP_NameMarking"
+    And the cell (102, 100) holds a "TableStonecutter"
+    And no errors were logged
+
+  @us3 @edge @master-save @slow @timeout:600
+  Scenario: Edge - a building finished over a part-built marking cancels it
+    Given I order a name marking at (100, 100)
+    And the order at (100, 100) becomes a part-built frame
+    And I order a "TableStonecutter" at (102, 100)
+    Then the cell (100, 100) holds a "Frame_CNP_NameMarking"
+    When the colonist "Bram" builds the order at (102, 100)
+    Then nothing is designated or ordered at (100, 100)
+    And the cell (100, 100) holds no "CNP_NameMarking"
+    And the cell (102, 100) holds a "TableStonecutter"
+    And no errors were logged
+
   # ---------------------------------------------------------------------------------------------
   # Things that don't count, and floors removed or burned
   # ---------------------------------------------------------------------------------------------
@@ -309,6 +363,19 @@ Feature: Colonist Name Plates - the floor marking
     When the floor at (100, 100) is removed
     And the game runs for 60 ticks
     Then the cell (100, 100) holds a "CNP_NameMarking"
+
+  # Uncovering a floor that was already there is not laying one (research R5).
+  @us3 @edge @master-save
+  Scenario: Edge - removing the top of two floors under a marking leaves it
+    Given the floor from (100, 100) to (101, 100) is "WoodPlankFloor"
+    And the floor from (100, 100) to (101, 100) has "Concrete" lying under it
+    And a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    When the floor at (100, 100) is removed
+    And the game runs for 60 ticks
+    Then the floor at (100, 100) is "Concrete"
+    And the cell (100, 100) holds a "CNP_NameMarking"
+    And sign "M" is assigned to "Ada"
 
   @us3 @edge @master-save
   Scenario: Edge - a floor burning under a marking leaves it, and the marking can't be damaged

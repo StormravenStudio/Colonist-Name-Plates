@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorks.Pickle;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 using static ColonistNamePlates.Steps.Harness;
@@ -15,8 +16,7 @@ using static ColonistNamePlates.Steps.SignLookup;
 namespace ColonistNamePlates.Steps
 {
     /// <summary>Markings, floors, orders, walking, sowing and what lies on a marking
-    /// (contracts/test-steps.md, MarkingSteps). "I hold a ... ready to place" is for the look
-    /// checks and not built yet.</summary>
+    /// (contracts/test-steps.md, MarkingSteps).</summary>
     [PickleSteps]
     public class MarkingSteps
     {
@@ -30,6 +30,12 @@ namespace ColonistNamePlates.Steps
         }
 
         private static readonly ConditionalWeakTable<PickleContext, Noted> Notes = new ConditionalWeakTable<PickleContext, Noted>();
+
+        private static readonly Color GhostColor = new Color(0.5f, 1f, 0.6f, 0.4f);
+
+        private static ThingDef heldDef;
+        private static IntVec3 heldCell;
+        private static bool ghostPatched;
 
         // ====================================================================================
         // Markings
@@ -117,6 +123,77 @@ namespace ColonistNamePlates.Steps
                     RequireMap(ctx).terrainGrid.SetTerrain(cell, floor);
                 }
             });
+        }
+
+        [Given("the floor from \\({int}, {int}\\) to \\({int}, {int}\\) has {string} lying under it")]
+        public Task SetUnderFloor(PickleContext ctx, int x1, int z1, int x2, int z2, string defName)
+        {
+            return OnMain(() =>
+            {
+                TerrainDef floor = Terrain(ctx, defName);
+                foreach (IntVec3 cell in Area(ctx, x1, z1, x2, z2))
+                {
+                    RequireMap(ctx).terrainGrid.SetUnderTerrain(cell, floor);
+                }
+            });
+        }
+
+        // The build tool picked from the menu. Its own ghost follows the real mouse, which a test
+        // can't place, so a second one is drawn over the tile until the scenario ends.
+        [When("I hold a {string} ready to place over \\({int}, {int}\\)")]
+        public Task Hold(PickleContext ctx, string defName, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                ThingDef def = Def(ctx, defName);
+                // Hidden ones too: the test colony has researched nothing, and what is held makes
+                // no difference to the outlines.
+                Designator_Build designator = BuildCopyCommandUtility.FindAllowedDesignator(def, false);
+                ctx.Require(designator != null, $"the build menu has no tool for {defName}");
+                Find.DesignatorManager.Select(designator);
+                heldCell = Cell(ctx, x, z);
+                heldDef = def;
+                PatchGhost(ctx);
+            });
+        }
+
+        [AfterScenario]
+        public Task PutDownAfterwards(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                if (heldDef != null)
+                {
+                    heldDef = null;
+                    if (Current.ProgramState == ProgramState.Playing)
+                    {
+                        Find.DesignatorManager.Deselect();
+                    }
+                }
+            });
+        }
+
+        private static void PatchGhost(PickleContext ctx)
+        {
+            if (ghostPatched)
+            {
+                return;
+            }
+
+            MethodInfo update = AccessTools.Method(typeof(DesignatorManager), nameof(DesignatorManager.DesignatorManagerUpdate));
+            ctx.Require(update != null, "the game's update of the build tool was not found");
+            new Harmony("colonistnameplates.pickle-steps.ghost")
+                .Patch(update, postfix: new HarmonyMethod(typeof(MarkingSteps), nameof(GhostPostfix)));
+            ghostPatched = true;
+        }
+
+        private static void GhostPostfix()
+        {
+            if (heldDef != null && Current.ProgramState == ProgramState.Playing && Find.DesignatorManager.SelectedDesignator != null)
+            {
+                GhostDrawer.DrawGhostThing(heldCell, Rot4.North, heldDef, null, GhostColor, AltitudeLayer.Blueprint,
+                    stuff: heldDef.MadeFromStuff ? GenStuff.DefaultStuffFor(heldDef) : null);
+            }
         }
 
         [Then("the floor at \\({int}, {int}\\) is {string}")]

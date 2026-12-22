@@ -120,13 +120,30 @@ Same approach as Animal Gacha Machine's master save.
 - `I note the messages shown`, `no new message or letter has appeared`
 - `the wood used up is only what the {string} costs`, `the wood on the map is unchanged`
 - `sign {string} is not flammable`, `sign {string} cannot be damaged`
-- `I hold a {string} ready to place over (x, z)` (looks only): the build tool with its ghost there
+- `I hold a {string} ready to place over (x, z)`: the build menu's own tool, selected. Its ghost
+  follows the real mouse, so a second ghost is drawn over the tile until the scenario ends
+- `the floor from (x, z) to (x, z) has {string} lying under it`: sets the under-floor, the top stays
+  (Phase 8)
+
+## PaintSteps (Phase 8)
+
+Test-only Harmony postfixes on `SignPainter.Paint` and `GenDraw.DrawFieldEdges`; the mod has no hooks
+for these.
+
+- `sign {string} is painted at full strength`, `sign {string} is painted faded`: the opacity it was
+  last painted with; fails when it is not being painted now
+- `I note how wide sign {string} is painted`, `sign {string} is painted narrower than noted`,
+  `... as wide as noted`: the width of `DrawnContents.Rect`, within one pixel
+- `the outline of sign {string} is drawn on top`, `... is not drawn on top`: whether the game was
+  asked to draw the edges of exactly its cells in the last frames
 
 ## WhereaboutsSteps (Phase 6)
 
 - `{string} leaves the map in a caravan`, `{string} comes home from the caravan`
 - `a second colony map exists`, `{string} moves to the second colony map`,
   `{string} comes back to the first map`
+- `signs {string} are carried to the second colony map as a gravship carries them` (Phase 8):
+  `PreSwapMap`, despawn, spawn there, `PostSwapMap`; a wall sign gets a new wall there
 - `{string} leaves on a quest that brings them back`
 - `{string} is put into a cryptosleep casket at (x, z)`
 - `{string} dies`, `... is resurrected`, `... is banished`, `... is left behind for good`,
@@ -161,4 +178,6 @@ Same approach as Animal Gacha Machine's master save.
 - `I measure the average frame time over {int} frames at normal speed as the baseline`
 - `50 name signs and 50 name markings are built there, each assigned and showing a skill`
 - `all 100 signs are in view`
-- `the average frame time over {int} frames at normal speed is at most {int} percent above the baseline`
+- `the average frame time over {int} frames at normal speed is at most {int} percent above the baseline`:
+  asserts on the time from frame to frame. Also attaches how long painting the signs took per frame,
+  and warns when vertical sync can't be turned off (then the assertion hides small costs)

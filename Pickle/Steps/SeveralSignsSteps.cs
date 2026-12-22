@@ -119,14 +119,81 @@ namespace ColonistNamePlates.Steps
             });
         }
 
+        // ====================================================================================
+        // For the look checks
+        // ====================================================================================
+
+        [Given("twelve name signs, one for each base skill, hang on the wall north, every 3 tiles from \\({int}, {int}\\), each assigned to {string}")]
+        public Task TwelveSigns(PickleContext ctx, int x, int z, string name)
+        {
+            return OnMain(() =>
+            {
+                List<SkillDef> skills = BaseSkills(ctx);
+                for (int i = 0; i < skills.Count; i++)
+                {
+                    Show(Put(ctx, SignDefOf.CNP_NameSign, Cell(ctx, x + i * 3, z)), Pawn(ctx, name), skills[i]);
+                }
+            });
+        }
+
+        [Given("twelve name markings, one for each base skill, lie in 3 rows of 4 around \\({int}, {int}\\), each assigned to {string}")]
+        public Task TwelveMarkings(PickleContext ctx, int x, int z, string name)
+        {
+            return OnMain(() =>
+            {
+                List<SkillDef> skills = BaseSkills(ctx);
+                for (int i = 0; i < skills.Count; i++)
+                {
+                    // Two tiles wide with one between, and a free row between the rows.
+                    IntVec3 cell = Cell(ctx, x - 5 + i % 4 * 3, z + 2 - i / 4 * 2);
+                    Show(Put(ctx, SignDefOf.CNP_NameMarking, cell), Pawn(ctx, name), skills[i]);
+                }
+            });
+        }
+
+        [Given("signs {string} are assigned to {string} and show {string}")]
+        public Task AssignMany(PickleContext ctx, string letters, string names, string skill)
+        {
+            return OnMain(() =>
+            {
+                string[] signs = SignSteps.Split(letters);
+                string[] pawns = SignSteps.Split(names);
+                ctx.Require(signs.Length == pawns.Length, $"{signs.Length} signs and {pawns.Length} colonists");
+                SkillDef def = DefDatabase<SkillDef>.GetNamedSilentFail(skill);
+                ctx.Require(def != null, $"there is no skill \"{skill}\"");
+                for (int i = 0; i < signs.Length; i++)
+                {
+                    Show(Sign(ctx, signs[i]), Pawn(ctx, pawns[i]), def);
+                }
+            });
+        }
+
+        /// <summary>The game's own twelve, in the order of its skill list.</summary>
+        internal static List<SkillDef> BaseSkills(PickleContext ctx)
+        {
+            List<SkillDef> skills = DefDatabase<SkillDef>.AllDefsListForReading
+                .Where(s => s.modContentPack?.IsCoreMod ?? false)
+                .OrderByDescending(s => s.listOrder)
+                .ToList();
+            ctx.Require(skills.Count == 12, $"the game has {skills.Count} skills of its own, not 12");
+            return skills;
+        }
+
+        private static void Show(CompNameSign sign, Pawn colonist, SkillDef skill)
+        {
+            sign.TryAssignPawn(colonist);
+            sign.SetSkill(skill);
+        }
+
         // A finished sign of the player's, facing north, where the game would allow one.
-        private static void Put(PickleContext ctx, ThingDef def, IntVec3 cell)
+        private static CompNameSign Put(PickleContext ctx, ThingDef def, IntVec3 cell)
         {
             AcceptanceReport report = BuildingSteps.CanPlace(ctx, def, cell, Rot4.North);
             ctx.Require(report.Accepted, $"a {def.label} can't go at ({cell.x}, {cell.z}): {report.Reason}");
             Thing thing = ThingMaker.MakeThing(def);
             thing.SetFaction(Faction.OfPlayer);
             GenSpawn.Spawn(thing, cell, RequireMap(ctx), Rot4.North);
+            return thing.TryGetComp<CompNameSign>();
         }
 
         private static Pawn Colonist(PickleContext ctx, IntVec3 cell)

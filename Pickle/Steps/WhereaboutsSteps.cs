@@ -109,6 +109,51 @@ namespace ColonistNamePlates.Steps
             });
         }
 
+        // The same calls in the same order as the game's gravship: every thing is told, then taken
+        // off its map, later spawned on the other, and told again (GravshipUtility.GenerateGravship,
+        // GravshipPlacementUtility). A wall sign gets a wall to hang on at the far end.
+        [When("signs {string} are carried to the second colony map as a gravship carries them")]
+        public Task CarrySigns(PickleContext ctx, string letters)
+        {
+            return OnMain(() =>
+            {
+                Map second = Memories.GetOrCreateValue(ctx).SecondMap;
+                ctx.Require(second != null, "there is no second colony map");
+                List<Thing> things = SignSteps.Split(letters).Select(n => (Thing)Sign(ctx, n).parent).ToList();
+
+                foreach (Thing thing in things)
+                {
+                    thing.PreSwapMap();
+                }
+
+                foreach (Thing thing in things)
+                {
+                    thing.DeSpawn(DestroyMode.WillReplace);
+                }
+
+                // Well apart from each other, on cleared soil.
+                for (int i = 0; i < things.Count; i++)
+                {
+                    IntVec3 cell = second.Center + new IntVec3(i * 5 - 5, 0, 8);
+                    Clear(second, CellRect.CenteredOn(cell, 2));
+                    if (things[i] is Building_NameSign)
+                    {
+                        Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog);
+                        wall.SetFaction(Faction.OfPlayer);
+                        GenSpawn.Spawn(wall, cell + things[i].Rotation.FacingCell, second);
+                    }
+
+                    GenSpawn.Spawn(things[i], cell, second, things[i].Rotation);
+                }
+
+                foreach (Thing thing in things)
+                {
+                    thing.PostSwapMap();
+                    ctx.Require(thing.Spawned && thing.Map == second, $"{thing.ThingID} did not reach the second map");
+                }
+            });
+        }
+
         [When("{string} comes back to the first map")]
         public Task MoveBack(PickleContext ctx, string name)
         {
@@ -430,6 +475,24 @@ namespace ColonistNamePlates.Steps
             ctx.Require(target != null, $"the save holds no {node} for {thingId}");
             target.InnerText = value;
             save.Save(path);
+        }
+
+        // Bare, unroofed soil, so whatever the map generator put there is out of the way.
+        private static void Clear(Map map, CellRect area)
+        {
+            foreach (IntVec3 cell in area)
+            {
+                map.roofGrid.SetRoof(cell, null);
+                foreach (Thing thing in cell.GetThingList(map).Where(t => !(t is Pawn) && t.def.destroyable).ToList())
+                {
+                    if (!thing.Destroyed)
+                    {
+                        thing.Destroy(DestroyMode.Vanish);
+                    }
+                }
+
+                map.terrainGrid.SetTerrain(cell, TerrainDefOf.Soil);
+            }
         }
 
         private static IntVec3 HomeCell()

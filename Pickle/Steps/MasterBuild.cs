@@ -460,7 +460,9 @@ namespace ColonistNamePlates.Steps
                 }
                 else
                 {
-                    Thing extra = things.FirstOrDefault(t => !(t is Pawn) && !IsStock(t));
+                    // Motes are passing effects, such as a chat bubble over a colonist, not
+                    // things on the map.
+                    Thing extra = things.FirstOrDefault(t => !(t is Pawn) && !(t is Mote) && !IsStock(t));
                     if (extra != null)
                     {
                         wrong.Add($"{c}: {extra.def.defName}");

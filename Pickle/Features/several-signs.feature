@@ -72,6 +72,32 @@ Feature: Colonist Name Plates - several signs together
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
 
+  @us5 @edge @master-save
+  Scenario: US5-1 - a wall sign widens again when the sign beside it is taken away
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I move the camera to (100, 109)
+    And I set the camera size to 24
+    And I note how wide sign "A" is painted
+    When a name sign "B" hangs on the wall north of (101, 109)
+    Then sign "A" is painted narrower than noted
+    When sign "B" is destroyed by damage
+    Then sign "A" is painted as wide as noted
+
+  @us5 @edge @master-save
+  Scenario: US5-1 - a marking widens again when the marking beside it is deleted
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"
+    And a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I move the camera to (100, 100)
+    And I set the camera size to 24
+    And I note how wide sign "M" is painted
+    When a name marking "N" lies at (102, 100)
+    Then sign "M" is painted narrower than noted
+    When I press the button "Delete marking" on sign "N"
+    Then sign "M" is painted as wide as noted
+
   @us5 @master-save
   Scenario: US5-2 - one colonist on two signs, each with its own skill
     Given "Ada" has "Crafting" at level 7 with 2 flames
