@@ -299,7 +299,7 @@ within that tile. Positions below are the picture's centre from the wall piece's
   still overlap by half. Both can be seen and clicked.
 
 **Alternatives considered**
-- Always half out on up-down walls, as before: the board is over the floor, which she doesn't want.
+- Always half out on up-down walls, as before: the board is over the floor, which the customer doesn't want.
 - Fixed positions, all on the wall: two signs on the same piece cover each other.
 - Refusing the second sign: breaks "either side of a wall".
 

@@ -20,6 +20,11 @@ namespace ColonistNamePlates
         /// <summary>The board on the map (x and y are map x and z), for drawing and hit tests.</summary>
         public Rect BoardRect => SignExtension.BoardRectFor(this);
 
+        // Puts the selection brackets (and designation icons) round the wall tile the board is on:
+        // the game adds another half tile towards the wall for attachments. Not done with
+        // CustomRectForSelector, which gets that half tile too and so lands beyond the wall.
+        public override Vector3 DrawPos => base.DrawPos + Rotation.FacingCell.ToVector3() * 0.5f;
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
@@ -59,6 +64,7 @@ namespace ColonistNamePlates
 
         // The game's graphic knows only the def's offset, so a moved picture is printed here, as
         // Graphic.Print does it.
+        // Assumes a square picture and all four textures (no turning or flipping of the plane).
         public override void Print(SectionLayer layer)
         {
             if (SharedShift == Vector3.zero)
