@@ -45,8 +45,8 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T015 [US1] Handle clicks and double-clicks in `MapComponentOnGUI` in `Source/Map/MapComponent_NameSigns.cs` (R1)
 - [x] T016 [US1] Add the assign and unassign buttons and the inspect text in `Source/Signs/CompNameSign.cs`
 - [x] T017 [US1] Add the hover tooltip in `Source/Map/MapComponent_NameSigns.cs`: full name, shown over the board, not through windows
-- [ ] T018 [US1] Follow name changes, and shrink then cut long names, in `Source/Drawing/SignContents.cs`
-- [ ] T019 [US1] `wall-sign.feature` passes
+- [x] T018 [US1] Follow name changes, and shrink then cut long names, in `Source/Drawing/SignContents.cs`
+- [x] T019 [US1] `wall-sign.feature` passes
 
 **Checkpoint**: usable on its own (MVP).
 

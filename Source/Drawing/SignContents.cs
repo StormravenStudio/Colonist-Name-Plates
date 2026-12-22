@@ -20,11 +20,19 @@ namespace ColonistNamePlates
     public class SignContents
     {
         private const float SidePadding = 2f;
+        private const string Ellipsis = "…";
+
+        // One GUIContent for all measuring, so trying shorter names allocates only the strings.
+        private static readonly GUIContent Measured = new GUIContent();
 
         private int layoutStep = -1;
+        private float layoutMaxWidth;
 
         /// <summary>The colonist's short name, or null for a blank sign.</summary>
         public string Name { get; private set; }
+
+        /// <summary>The name as it fits at the zoom step last laid out: whole, or cut with "…".</summary>
+        public string ShownName { get; private set; }
 
         public int FontPixels { get; private set; }
 
@@ -50,23 +58,58 @@ namespace ColonistNamePlates
         /// <param name="maxWidthTiles">How far the contents may grow past the board.</param>
         public void Layout(GUIStyle style, int pixelsPerTile, Vector2 board, float maxWidthTiles)
         {
-            if (pixelsPerTile != layoutStep)
+            if (pixelsPerTile != layoutStep || maxWidthTiles != layoutMaxWidth)
             {
                 layoutStep = pixelsPerTile;
-                FontPixels = Mathf.Max(SignConstants.SmallestFontPixels,
-                    Mathf.RoundToInt(pixelsPerTile * SignConstants.NameFontTiles));
-                style.fontSize = FontPixels;
+                layoutMaxWidth = maxWidthTiles;
 
-                Vector2 text = style.CalcSize(new GUIContent(Name));
                 float boardWidth = board.x * pixelsPerTile;
+                float maxWidth = maxWidthTiles * pixelsPerTile;
+                Vector2 text = Fit(style, pixelsPerTile, maxWidth - SidePadding * 2f);
+
                 float wanted = text.x + SidePadding * 2f;
                 PastBoard = wanted > boardWidth;
-                float width = PastBoard ? Mathf.Min(wanted, maxWidthTiles * pixelsPerTile) : boardWidth;
+                float width = PastBoard ? Mathf.Min(wanted, maxWidth) : boardWidth;
                 float height = PastBoard ? text.y : Mathf.Max(text.y, board.y * pixelsPerTile);
                 Size = new Vector2(width, height);
             }
 
             style.fontSize = FontPixels;
+        }
+
+        // Sets FontPixels and ShownName for the room there is: the font shrinks first, down to the
+        // smallest size, and only then is the name cut. Returns the size of the text.
+        private Vector2 Fit(GUIStyle style, int pixelsPerTile, float room)
+        {
+            FontPixels = Mathf.Max(SignConstants.SmallestFontPixels,
+                Mathf.RoundToInt(pixelsPerTile * SignConstants.NameFontTiles));
+            ShownName = Name;
+            Vector2 text = Measure(style, ShownName);
+
+            while (text.x > room && FontPixels > SignConstants.SmallestFontPixels)
+            {
+                FontPixels--;
+                text = Measure(style, ShownName);
+            }
+
+            for (int length = Name.Length - 1; length > 0 && text.x > room; length--)
+            {
+                // Never between the two halves of one character.
+                if (!char.IsHighSurrogate(Name[length - 1]))
+                {
+                    ShownName = Name.Substring(0, length).TrimEnd() + Ellipsis;
+                    text = Measure(style, ShownName);
+                }
+            }
+
+            return text;
+        }
+
+        private Vector2 Measure(GUIStyle style, string value)
+        {
+            style.fontSize = FontPixels;
+            Measured.text = value;
+            return style.CalcSize(Measured);
         }
     }
 }

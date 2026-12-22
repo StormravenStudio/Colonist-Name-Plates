@@ -51,11 +51,11 @@ namespace ColonistNamePlates
                 GUI.DrawTexture(rect, TexUI.GrayTextBG);
             }
 
-            GUI.Label(rect, contents.Name, style);
+            GUI.Label(rect, contents.ShownName, style);
 
             DrawnContents drawn = sign.DrawnContents ?? (sign.DrawnContents = new DrawnContents());
             drawn.Rect = rect;
-            drawn.Name = contents.Name;
+            drawn.Name = contents.ShownName;
         }
     }
 }
