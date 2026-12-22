@@ -16,6 +16,12 @@ namespace ColonistNamePlates
         /// <summary>Height of the name's font as a share of a tile, before the smallest size.</summary>
         public const float NameFontTiles = 0.32f;
 
+        /// <summary>Side of the skill icon and the flames as a multiple of the font size.</summary>
+        public const float SkillIconScale = 1.1f;
+
+        /// <summary>Screen pixels between the icon, the level and the flames.</summary>
+        public const float SkillRowGapPixels = 1f;
+
         /// <summary>Opacity of a marking's contents while a pawn stands on it (research R7).</summary>
         public const float PawnFadeAlpha = 0.3f;
 

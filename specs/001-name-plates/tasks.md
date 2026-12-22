@@ -56,11 +56,11 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 2.
 
-- [ ] T020 [P] [US2] Steps for skills, passions, disabled skills and a test-only modded skill in `Pickle/Steps/SkillSteps.cs`
-- [ ] T021 [P] [US2] Create `Source/Drawing/SkillIcons.cs`: 12 icons by defName, short label for any other skill (R9)
-- [ ] T022 [US2] Add the skill and its menu to `Source/Signs/CompNameSign.cs`; implements `Sign.Skill` as defined in data-model.md
-- [ ] T023 [US2] Add icon, level, dash and flames to `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`
-- [ ] T024 [US2] Add the skill's name to the tooltip in `Source/Signs/CompNameSign.cs`
+- [x] T020 [P] [US2] Steps for skills, passions, disabled skills and a test-only modded skill in `Pickle/Steps/SkillSteps.cs`
+- [x] T021 [P] [US2] Create `Source/Drawing/SkillIcons.cs`: 12 icons by defName, short label for any other skill (R9)
+- [x] T022 [US2] Add the skill and its menu to `Source/Signs/CompNameSign.cs`; implements `Sign.Skill` as defined in data-model.md
+- [x] T023 [US2] Add icon, level, dash and flames to `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`
+- [x] T024 [US2] Add the skill's name to the tooltip in `Source/Signs/CompNameSign.cs`
 - [ ] T025 [US2] `skills.feature` passes
 
 ## Phase 5: User Story 3, floor marking (P2)

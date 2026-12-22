@@ -51,11 +51,53 @@ namespace ColonistNamePlates
                 GUI.DrawTexture(rect, TexUI.GrayTextBG);
             }
 
-            GUI.Label(rect, contents.ShownName, style);
+            // The name, and under it the skill, as one block in the middle.
+            float top = Mathf.Round(rect.y + (rect.height - contents.NameHeight - contents.SkillRow.y) / 2f);
+            style.fontSize = contents.NameFontPixels;
+            GUI.Label(new Rect(rect.x, top, rect.width, contents.NameHeight), contents.ShownName, style);
+
+            if (contents.Skill != null)
+            {
+                PaintSkill(contents, center.x, top + contents.NameHeight);
+            }
 
             DrawnContents drawn = sign.DrawnContents ?? (sign.DrawnContents = new DrawnContents());
             drawn.Rect = rect;
             drawn.Name = contents.ShownName;
+            drawn.Icon = contents.Icon;
+            drawn.ShortLabel = contents.ShortLabel;
+            drawn.Level = contents.Level;
+            drawn.Flames = contents.Flames;
+        }
+
+        private static void PaintSkill(SignContents contents, float centerX, float top)
+        {
+            float height = contents.SkillRow.y;
+            float iconSize = contents.IconPixels;
+            float iconTop = Mathf.Round(top + (height - iconSize) / 2f);
+            float x = Mathf.Round(centerX - contents.SkillRow.x / 2f);
+            style.fontSize = contents.SkillFontPixels;
+
+            if (contents.Icon != null)
+            {
+                GUI.DrawTexture(new Rect(x, iconTop, iconSize, iconSize), contents.Icon, ScaleMode.ScaleToFit);
+                x += iconSize;
+            }
+            else
+            {
+                GUI.Label(new Rect(x, top, contents.ShortLabelWidth, height), contents.ShortLabel, style);
+                x += contents.ShortLabelWidth;
+            }
+
+            x += SignConstants.SkillRowGapPixels;
+            GUI.Label(new Rect(x, top, contents.LevelWidth, height), contents.Level, style);
+            x += contents.LevelWidth + SignConstants.SkillRowGapPixels;
+
+            if (contents.Flames > 0)
+            {
+                GUI.DrawTexture(new Rect(x, iconTop, iconSize, iconSize), SkillIcons.Flames(contents.Flames),
+                    ScaleMode.ScaleToFit);
+            }
         }
     }
 }
