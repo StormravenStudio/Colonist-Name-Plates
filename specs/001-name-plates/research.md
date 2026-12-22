@@ -206,7 +206,11 @@ board, the contents may grow past it, on a dark backing like the one under pawn 
   is measured between board centres, not tiles: signs back to back on an up-down wall are one tile
   apart, like signs on adjacent tiles.
 
-If the name still doesn't fit, it is cut with "…", and the tooltip has the full name. At the two
+If the name still doesn't fit, it is cut with "…", and the tooltip has the full name. The skill row
+is not cut to fit: at the smallest font the level and flames move onto further lines, and only in very
+narrow spaces does an icon shrink or a short skill label get cut. "Same row" means board centres less
+than 0.75 of a tile apart in height and at least 0.25 of a tile apart sideways. Blank signs limit
+their neighbours too. At the two
 furthest zoom levels the contents are hidden, as the game does with its own labels.
 
 **Consequence to tell the customer**: signs on directly adjacent tiles have about 22 pixels each at

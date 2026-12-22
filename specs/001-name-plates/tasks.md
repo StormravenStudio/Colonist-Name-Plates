@@ -111,7 +111,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [ ] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below
 
 **Tell the customer in the playtest instructions**: names on directly adjacent signs are cut at the
-starting zoom; a blank marking shows only its outline; the marking can't be rotated; a new marking
+starting zoom, and a shown skill stacks its icon, level and flames on separate lines there; a blank marking shows only its outline; the marking can't be rotated; a new marking
 replaces one it overlaps; removing a floor leaves the marking; items, dirt, zones, conduits and a wall
 sign above it don't remove it; where it can't go.
 
