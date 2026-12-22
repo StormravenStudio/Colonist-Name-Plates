@@ -54,7 +54,8 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 
 - **M1** With the mouse: click a sign, click it again, double-click it, hold shift and click it, drag a
   box over it, and click it while placing a building. Then click a bench with a sign above it: the
-  bench is selected as usual. Hover for the tooltip.
+  bench is selected as usual. Hover for the tooltip. On an up-down wall, drag the deconstruct tool over a
+  sign and watch a pawn take it down: note where the highlight sits and which way the pawn faces (R14).
 - **M2** Pick a workbench to build and move it over a marking: the outline stays clear.
 - **M3** At the zoom a new game starts with, read signs on both wall directions and markings on
   several floors. Try three signs on adjacent tiles, then with a tile between them.

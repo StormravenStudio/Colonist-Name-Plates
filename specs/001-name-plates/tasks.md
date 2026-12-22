@@ -111,7 +111,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [ ] T045c [P] Four new wall sign pictures to the measurements in contracts/defs-and-text.md; marking and icons stay as they are (Artist)
 - [x] T045d Build R14: picture size, offsets, board rectangle per direction and menu icon in `Defs/ThingDefs_Buildings/NameSigns.xml` and `Source/Signs/SignExtension.cs`; sharing rules, brackets and pawn fade in `Source/Signs/Building_NameSign.cs` and `Source/Map/MapComponent_NameSigns.cs`; wooden plate and top-edge writing in `Source/Drawing/SignPainter.cs` and `Source/Drawing/SignContents.cs`; new steps (Developer)
 - [ ] T045e Game pictures checked against R14, readability on up-down walls included, then art round 3 to the customer
-- [ ] T045f Code review and security review of T045d, findings fixed
+- [x] T045f Code review and security review of T045d, findings fixed (no code changes needed; the size-24 writing checks still have to run, in T045e)
 - [ ] T046 Full test run passes, then merge
 - [ ] T047 Look check of every state in quickstart.md against the approved art, at camera sizes 11 and 24
 - [ ] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below

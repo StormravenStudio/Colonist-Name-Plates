@@ -354,6 +354,12 @@ an up-down sign should read as well as a left-right one (**check in game**). Two
    board, so the arm stays visible. Writing no taller than the board stays centred. `SignStacking` gets the rectangles with this already applied. North
    and south stay centred.
 
+**Known limit** (T045f review): an east or west sign is drawn on its own tile, but some of the game's
+overlays expect an attachment's picture to lean towards its wall. The drag highlight (for example while
+marking for deconstruction) straddles the sign's tile and the tile beyond it, and a pawn working on the
+sign from its own tile may face away from the wall. One drawing position can't satisfy both uses, so no
+patch. Check both in game (quickstart M1).
+
 **Alternatives considered**
 - Smaller writing that fits the board: near the 10-pixel minimum when fully zoomed in, and still too wide
   at the starting zoom. The customer's concern is whether it can be read.
