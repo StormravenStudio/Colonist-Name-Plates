@@ -1,0 +1,207 @@
+# Research: Colonist Name Plates
+
+Checked against the RimWorld 1.7.5041 game code and Core Defs. Nothing here has been run in game
+yet; points that need that are marked **check in game**.
+
+## R1. Clicking a sign
+
+**Decision**: a `MapComponent` handles clicks in `MapComponentOnGUI`. No Harmony patch.
+
+The game calls `MapComponentOnGUI` before `Selector.SelectorOnGUI` in the same GUI event. A plain
+click on the map is a mouse-up while `Find.Selector.dragBox.active` is true and `dragBox.IsValid` is
+false. When that happens over a sign, our component:
+
+1. sets `dragBox.active = false`, so the selector does nothing with this click;
+2. does the selection itself (table below).
+
+It doesn't call `Event.Use()` on the mouse-up, so everything else that watches it still sees it.
+
+`dragBox.active` is only set by a mouse-down that nothing else took. While the player is placing a
+building or picking a target, those tools use the mouse-down first, so our code never runs. That
+covers "another action is in progress" with no special case. A dragged box has `IsValid` true and is
+left to the game.
+
+| Sign | Plain click | With add-to-selection held |
+|---|---|---|
+| Blank | select the sign | add the sign |
+| Colonist here, not selected | select only the colonist | add the colonist |
+| Colonist here, already selected | select only the sign | add the sign |
+| Grey | select the sign, show the note | add the sign, show the note |
+
+"The colonist" means `pawn.SpawnedParentOrMe`: the pawn, or the casket or carrier holding them.
+`Selector.Select` never moves the camera when the thing is on the current map.
+
+**Double-click**: the second mouse-down arrives with `clickCount == 2`, and the game would then select
+everything matching on screen. If the click before it was on this same sign, we call `Event.Use()` on
+that mouse-down. The drag box never starts, so its mouse-up does nothing either.
+
+**Alternatives considered**
+- Harmony prefix on `Selector.SelectUnderMouse`: works, but the constitution puts patches last and
+  many mods patch this class.
+- `CompSelectProxy` (the game's own redirect): the selection is cleared before it is consulted, so it
+  can't tell a first click from a second. It would also redirect drag boxes, the mouseover readout
+  and right-click menus.
+
+## R2. What counts as clicking the sign
+
+**Decision**: test the pointer against the drawn board, not only the tile.
+
+A wall attachment occupies the tile in front of the wall but is drawn on the wall. Going by tiles
+alone, clicking the visible board would select the wall.
+
+- **Wall sign**: the pointer is on the board's rectangle. Its own tile also counts when nothing else
+  selectable is there.
+- **Floor marking**: the pointer is on its two tiles and `GenUI.ThingsUnderMouse` returns the marking
+  first, so a pawn or item on it wins.
+- A pawn within the game's 0.4-tile click radius wins over either version.
+- A pointer over the colonist bar is never a sign click.
+
+The sign's `altitudeLayer` is `DoorMoveable`, just under `Building`, because the game sorts things
+under the mouse by it. Clicking a bench's own tile then gives the bench, as if the sign weren't there
+(FR-021). The board is still drawn above the wall through the height part of the draw offsets.
+
+## R3. Assigning
+
+**Decision**: subclass `CompAssignableToPawn` and use the game's own assign dialog.
+
+- Candidates: living humanlikes of the player's faction on all maps, in caravans and in transporters,
+  leaving out prisoners and subhumans (ghouls). `FreeColonists` can't be used: it leaves slaves out.
+- `TryAssignPawn` replaces the current colonist, since the base version would keep both.
+- `PostDeSpawn` and `PostSwapMap` do nothing. The base versions unassign, which would clear signs on
+  a gravship.
+- `drawAssignmentOverlay` is off; we draw the name.
+- Pawn ownership isn't touched, so one colonist can have any number of signs.
+
+## R4. Here, away or gone
+
+**Decision**: work the state out from the pawn, in this order.
+
+| Check | State |
+|---|---|
+| null, destroyed, dead, not of the player's faction, or a prisoner | Gone: clear the colonist, keep the skill |
+| kidnapped (`PawnUtility.IsKidnappedPawn`) | Gone. They keep the player's faction at first, so this needs its own check |
+| `MapHeld` is the sign's map | Here |
+| `MapHeld` is another map | Away |
+| world pawn in a caravan, transporter, quest, on loan or teleporting (`WorldPawns.GetSituation`) | Away |
+| any other world pawn (left behind on a closed map, for example) | Gone, once seen on two checks in a row |
+| not a world pawn and on no map (in transit) | Away |
+
+The two-in-a-row rule guards against a pawn caught halfway through a move.
+
+**When**: every 30 ticks on every map with signs, half a second at normal speed. Two checks fit the
+one second in SC-003. While paused, the current map also refreshes every 0.5 s of real time, so a
+rename shows at once.
+
+**Alternative considered**: patching death, kidnapping, faction and caravan code. Many patches for a
+result that polling gives cheaply.
+
+## R5. Building over a marking
+
+**Decision**: listen to `map.events.BuildingSpawned` and `map.events.TerrainChanged`. No patch.
+
+- The marking is a non-edifice building, so the game lets buildings and floors be ordered over it and
+  doesn't make builders clear it first.
+- **Building finished** on any of its tiles: destroy the marking. Ignored: frames, conduits
+  (`isPowerConduit` or the `Conduits` layer, which covers other mods' pipes), attachments, and the
+  marking itself. A finished marking therefore replaces an older one it overlaps.
+- **Floor finished**: `TerrainChanged` also fires when floors are removed, burned or flooded. The
+  marking remembers the top, foundation and temporary terrain of its tiles, and goes only when one of
+  them changed to something the player can build (`BuildableByPlayer`). Removing or burning a floor
+  leaves the marking.
+- If the building finishes while the marking is still a blueprint or frame, that order is cancelled.
+- We subscribe in `FinalizeInit`, after loading, so loading a save never removes a marking.
+
+The game refuses the same marking in exactly the same spot ("identical thing exists"). Overlapping by
+one tile works. A same-spot replacement would change nothing, so this stays.
+
+## R6. The marking's Def
+
+- `blockPlants` stops sowing (`ThingDef.BlocksPlanting`).
+- `useHitPoints` false and flammability 0: it can't be damaged or burn.
+- `pathCost` 0, `Standable`, beauty 0.
+- `terrainAffordanceNeeded` Light refuses deep water.
+- `rotatable` false.
+- `building.deconstructible` false: the delete button is the only way to remove it, and nothing
+  returns the wood.
+- A small `PlaceWorker` refuses tiles with a wall, furniture or other building on them, built or
+  ordered. The game would allow a non-edifice under furniture.
+
+The wall sign follows the vanilla wall lamp: `isAttachment`, `Placeworker_AttachedToWall`, not an
+edifice, no terrain need. The game already destroys attachments with their wall.
+
+## R7. Drawing
+
+**Decision**: board, marking backing and outline are ordinary printed graphics. Name, icon, level and
+flames are drawn in `DrawGUIOverlay`.
+
+- Printed graphics are part of the map mesh and cost nothing per frame.
+- `DrawGUIOverlay` is only called for things in view and out of fog, on repaint.
+- `GUIStyle.fontSize` takes any size in 1.7, so text stays sharp at every zoom.
+- `TextMesh` is an empty class in the 1.7 engine and draws nothing. `TextMeshPro` renders, but through
+  a shader made for the planet view and an atlas that has to be tracked.
+
+A GUI overlay is drawn over pawns, so contents fade to 30% while a pawn stands on a marking.
+
+While a `Designator_Place` is active, the outlines of markings in view are also drawn with
+`GenDraw.DrawFieldEdges`, above the placement ghost (FR-006).
+
+## R8. Being readable at normal zoom
+
+This is the main design risk. The game starts at camera size 24. On a 1080-pixel-high screen that is
+**22 pixels per tile**, and 49 fully zoomed in. A six-letter name squeezed into one tile at 22 pixels
+can't be read.
+
+**Decision**: text scales with zoom but never goes below 10 pixels. When the name no longer fits the
+board, the contents may grow past it, on a dark backing like the one under pawn names, up to:
+
+- two tiles in total for a wall sign and three for a marking; and
+- half the gap to the nearest sign in the same row, so neighbours never overlap.
+
+If the name still doesn't fit, it is cut with "…", and the tooltip has the full name. At the two
+furthest zoom levels the contents are hidden, as the game does with its own labels.
+
+**Consequence to tell the customer**: signs on directly adjacent tiles have about 22 pixels each at
+starting zoom, so names are cut there and read in full when zoomed in. Leaving a tile between signs
+avoids it. The look check covers both cases at camera sizes 11 and 24.
+
+## R9. Contents
+
+- Level: `SkillRecord.GetLevel()`, the number the skill list shows. `TotallyDisabled` gives a dash
+  and no flames.
+- Flames: the game's own `PassionMinorIcon` and `PassionMajorIcon`. An unknown passion from another
+  mod shows none.
+- Icons: a `SkillDef` to texture lookup by defName, for the 12 base skills. Any other skill shows the
+  first four letters of its label.
+- The chosen skill is saved as a defName string. Saving it as a Def would log an error when the mod
+  that added it is gone.
+- Name: the pawn's short name.
+
+## R10. Performance (SC-006)
+
+The customer asked about this directly.
+
+| Work | Cost |
+|---|---|
+| Boards, outlines | map mesh, none per frame |
+| Contents | per sign in view: a few cached rects, strings and textures |
+| Layout (font size, cutting, neighbours) | only when contents, zoom step or nearby signs change |
+| State check | every 30 ticks per sign: a few field reads |
+| Clicks | only on mouse events over the map |
+| Remembering a skill on a blank sign | one string, nothing per frame |
+
+Checked with 100 signs in view against the same colony without them.
+
+## R11. Harmony
+
+No patches. Harmony stays a listed dependency, as the PRD says, and the entry point stays ready. If a
+playtest shows a click conflict that can't be solved from outside, R1's prefix is the fallback, and
+the plan is updated first.
+
+## R12. Testing
+
+- Pickle steps build their own small test save, as in Animal Gacha Machine, so the owner needn't make
+  one by hand.
+- Click logic takes a map position, the modifier state and the click count, so steps call it
+  directly. The real mouse path is a manual check.
+- **Check in game early**: event order for clicks (R1), board height over walls (R2), text at camera
+  size 24 (R8).
