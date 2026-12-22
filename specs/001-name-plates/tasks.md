@@ -22,13 +22,14 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 ## Phase 2: Foundation and risks
 
-**Goal**: both signs can be built and the three unproven points in R12 are settled. Nothing else starts before this is done.
+**Goal**: both signs can be built and the three unproven points in R12 are settled. Phase 3 may start with only T011b open (see Dependencies).
 
 - [x] T007 Create both defs from contracts/defs-and-text.md in `Defs/ThingDefs_Buildings/NameSigns.xml`, with `Source/SignDefOf.cs` and board rectangles per direction in `Source/Signs/SignExtension.cs`
 - [x] T008 Create `Source/Signs/CompNameSign.cs`: subclass of `CompAssignableToPawn` with candidates, replace on assign, no unassign on despawn or map swap (R3); implements `Sign.Colonist` as defined in data-model.md
 - [x] T009 Create `Source/Signs/Building_NameSign.cs` and `Source/Signs/Building_NameMarking.cs`, registering with `Source/Map/MapComponent_NameSigns.cs` on spawn and despawn; `BoardRect` from the extension. The map component already refreshes contents every 30 ticks here, since names and levels depend on it before T035 adds the states
 - [x] T010 Create first versions of `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`: name only, font scaled by zoom, smallest size, growth past the board (R7, R8), and `DrawnContents` for the tests (contracts/test-hooks.md)
-- [ ] T011 Settle the risks in game and write the results into research.md: the click arrives before the selector acts (R1); the board is above walls in all four directions while a bench on the same tile still gets its own clicks (R2); a name reads at camera size 24 (R8). If one fails, stop and update the plan
+- [x] T011 Settle the click and height risks in game and write the results into research.md: the click arrives before the selector acts (R1); the board is above walls in all four directions while a bench on the same tile still gets its own clicks (R2). Back-to-back signs on an up-down wall overlapped, so east and west boards now hang out from the wall
+- [ ] T011b A name reads at camera size 24 (R8), seen in a real screenshot. Needs the desktop unlocked, since the game draws no text while it is locked. If it fails, stop and update the plan
 - [x] T012 `loads-cleanly` passes with the base game only and with all DLCs
 
 **Checkpoint**: push the branch, open the draft PR.
@@ -96,7 +97,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 **Independent test**: spec.md, User Story 5.
 
 - [ ] T039 [P] [US5] Steps for rows of signs and overlap checks in `Pickle/Steps/SeveralSignsSteps.cs`
-- [ ] T040 [US5] Limit the width by the nearest sign in the row in `Source/Drawing/SignContents.cs`, updated when signs come and go (R8)
+- [ ] T040 [US5] Limit the width by the nearest sign in the row in `Source/Drawing/SignContents.cs`, measured between board centres so back-to-back signs count, updated when signs come and go (R8)
 - [ ] T041 [US5] `several-signs.feature` passes
 
 ## Phase 8: Finish
@@ -117,7 +118,10 @@ sign above it don't remove it; where it can't go.
 ## Dependencies
 
 - T001 comes before all code. Phase 1, then Phase 2, then the stories.
-- Phase 2 blocks everything: T011 can change the plan.
+- Phase 2 blocks everything, with one exception decided on 2026-12-22: Phase 3 may start before T011b.
+  Clicking, assigning and tooltips don't depend on how the text is laid out. T018 and T019 can't be
+  finished, and Phase 4 can't start, until T011b is done, because the skill icon and level share that
+  layout.
 - US2, US3 and US4 each need US1 (clicking and assigning). They don't need each other, but share
   files, so they are built one after another.
 - US5 needs US1. Its overlap check is most useful after US2, when signs show more.

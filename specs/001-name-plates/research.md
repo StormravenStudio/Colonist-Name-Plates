@@ -13,8 +13,8 @@ made, and rendered the game camera into a texture. The probe code was temporary 
 | Risk | Result |
 |---|---|
 | R1, the click arrives before the selector acts | **Holds** (hand-made events, real game methods; a real mouse is still manual check M1) |
-| R2, board above walls in four directions, bench keeps its clicks | **Holds**, with one finding: back-to-back signs on an up-down wall overlap |
-| R8, a name reads at camera size 24 | **Not checked**: no picture of the text could be taken. Needs a run with the desktop unlocked |
+| R2, board above walls in four directions, bench keeps its clicks | **Holds**. One finding, back-to-back signs on an up-down wall overlapped, is settled below |
+| R8, a name reads at camera size 24 | **Not checked**: no picture of the text could be taken. Needs a run with the desktop unlocked (task T011b) |
 
 **R1.** `MapComponentOnGUI` runs before `Selector.SelectorOnGUI` for both mouse-down and mouse-up.
 On a wall sign's board, the game alone selects the wall. With a throwaway handler that set
@@ -27,11 +27,21 @@ must do the same, or it can disagree with the selector about which events are mo
 **R2.** Camera renders show the board on top of the wall for north, south, east and west. Clicking a
 bench or chair on a sign's own tile selects the bench or chair; an empty sign tile gives the sign.
 
-Finding: a sign east of (124, z) and one west of (126, z) hang on the same wall tile, and their boards
-cover 0.66 of a tile in common (east spans x 124.97 to 125.83, west 125.17 to 126.03). One hides the
-other, their names would be painted over each other, and a click on the shared part goes to
-whichever is found first. Signs back to back on a left-right wall each get their own half and do not
-overlap. **Needs a decision** (spec User Story 1 scenario 3, and User Story 5).
+Finding: a sign on tile (124, z) and one on (126, z) hang on the same wall tile from either side. With
+the picture moved 0.9 of a tile onto the wall, as the game does with its own wall attachments, their
+boards had 0.66 of a tile in common. Signs back to back on a left-right wall each get their own half
+and do not overlap.
+
+**Decision** (2026-12-22): east and west pictures move only 0.5 of a tile, so the sign hangs out from
+the wall on its own side, as its bracket art shows. The boards then span x 124.57 to 125.43 and 125.57
+to 126.43. These spans are worked out from the def; the look is still to be seen in game (T047).
+
+- The board covers part of the sign's own tile. A click on the board is the sign; a click on the rest
+  of the tile, its centre included, goes to whatever stands there.
+- By the game's drawing heights, the board is drawn over furniture on that tile, and under items and
+  pawns.
+- Considered: moving one board up and one down on the wall (the upper board covers the lower sign's
+  bracket), and refusing the second sign (breaks "either side of a wall").
 
 **R8, numbers only** (1920x1080, taken from `DrawnContents`): at camera size 24 a tile is 22 pixels,
 the font is 10, a wall board is about 20 pixels wide, and the painted widths are 23 for "Ada", 28 for
@@ -81,8 +91,9 @@ that mouse-down. The drag box never starts, so its mouse-up does nothing either.
 
 **Decision**: test the pointer against the drawn board, not only the tile.
 
-A wall attachment occupies the tile in front of the wall but is drawn on the wall. Going by tiles
-alone, clicking the visible board would select the wall.
+A wall attachment occupies the tile in front of the wall but is drawn on the wall (wholly on a
+left-right wall, half on an up-down one). Going by tiles alone, clicking the visible board could select
+the wall.
 
 - **Wall sign**: the pointer is on the board's rectangle. Its own tile also counts when nothing else
   selectable is there.
@@ -92,8 +103,8 @@ alone, clicking the visible board would select the wall.
 - A pointer over the colonist bar is never a sign click.
 
 The sign's `altitudeLayer` is `DoorMoveable`, just under `Building`, because the game sorts things
-under the mouse by it. Clicking a bench's own tile then gives the bench, as if the sign weren't there
-(FR-021). The board is still drawn above the wall through the height part of the draw offsets.
+under the mouse by it. Clicking a bench's own tile, outside the board, then gives the bench, as if the
+sign weren't there (FR-021). The board is still drawn above the wall through the height part of the draw offsets.
 
 ## R3. Assigning
 
@@ -190,7 +201,9 @@ can't be read.
 board, the contents may grow past it, on a dark backing like the one under pawn names, up to:
 
 - two tiles in total for a wall sign and three for a marking; and
-- half the gap to the nearest sign in the same row, so neighbours never overlap.
+- half the gap to the nearest sign in the same row on each side, so neighbours never overlap. The gap
+  is measured between board centres, not tiles: signs back to back on an up-down wall are one tile
+  apart, like signs on adjacent tiles.
 
 If the name still doesn't fit, it is cut with "…", and the tooltip has the full name. At the two
 furthest zoom levels the contents are hidden, as the game does with its own labels.

@@ -65,5 +65,5 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 
 At camera sizes 11 and 24: the wall sign in each of the four directions; the marking on light, dark
 and patterned floor; for both, blank, name only, name with skill (no flame, one, two), dash, grey; all
-12 icons; a long name; three signs in a row, adjacent and spaced; a marking while a bench is being
-placed over it.
+12 icons; a long name; three signs in a row, adjacent and spaced; two signs back to back on an up-down
+wall, with furniture under one; a marking while a bench is being placed over it.

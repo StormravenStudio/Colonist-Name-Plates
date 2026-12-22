@@ -60,6 +60,41 @@ Feature: Colonist Name Plates - the wall sign
     Then sign "A" is drawn with the texture "ColonistNamePlates/NameSign_east"
     And sign "B" is drawn with the texture "ColonistNamePlates/NameSign_west"
 
+  # East and west boards hang out from the wall, so two signs sharing a wall tile stay apart.
+  @us1 @master-save
+  Scenario: US1-3 - signs back to back on an up-down wall have separate boards and separate clicks
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    Then the boards of signs "A, B" do not overlap
+    When I click sign "A"
+    Then only the colonist "Ada" is selected
+    When I click sign "B"
+    Then only the colonist "Bram" is selected
+    And the camera has not moved or zoomed
+
+  # The east board reaches part of the way over its own tile: the board is the sign, the rest of the
+  # tile (its centre included) is whatever stands there.
+  @us1 @fr-021 @master-save
+  Scenario: US1-3 - a chair under an east-facing sign keeps its tile and the board still selects
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And I assign "Ada" to sign "A"
+    And a finished "DiningChair" is put at (124, 90)
+    And I move the camera to (124, 90)
+    And I set the camera size to 11
+    When I click the cell (124, 90)
+    Then the click was left to the game
+    And nothing is selected
+    And the game would select the "DiningChair" first at (124, 90)
+    When I click sign "A"
+    Then the click was taken by a sign
+    And only the colonist "Ada" is selected
+    And the camera has not moved or zoomed
+    And the cell (124, 90) holds a "CNP_NameSign"
+
   @us1 @master-save @slow @timeout:600
   Scenario: US1-4 - a workbench ordered beneath a sign can be built there and the sign stays
     Given a name sign "A" hangs on the wall north of (100, 109)

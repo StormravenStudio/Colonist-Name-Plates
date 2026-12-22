@@ -27,6 +27,10 @@ Settled by the dev side while the tests were written:
 - Q: Can a skill be chosen while a sign is blank? → A: Yes. FR-014 covers each sign, so a blank one offers the skill choice too and shows it once someone is assigned.
 - Q: What counts as "no noticeable slowdown" (SC-006) in a test? → A: Average frame time with 100 signs in view is at most 10% above the same map without them.
 
+Settled by the dev side during the build (2026-12-22):
+
+- Q: Two wall signs hang back to back on the same piece of an up-down wall. Where do their boards go? → A: On an up-down wall each sign hangs out on its own side, half over the wall and half over the tile beside it, so the two never overlap. That tile stays free to build on and walk through (FR-004). Clicking the board is a click on the sign; clicking the rest of the tile selects what stands there, as FR-021 says.
+
 Answered by the customer:
 
 - Q: How does the player reach a sign that already has a colonist, to change or remove it? → A: The first click selects the colonist; clicking the same sign again selects the sign itself. A quick double-click still just selects the colonist.

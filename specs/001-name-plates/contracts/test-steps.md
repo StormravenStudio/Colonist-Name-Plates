@@ -33,9 +33,12 @@ Same approach as Animal Gacha Machine's master save.
 **Clicks.** Each notes the camera first, calls `SignClicks.Click` and keeps the result.
 
 - `I click sign {string}` (the board; a marking's west tile), `I click the tile of sign {string}`,
-  `I click the cell (x, z)`, `I click sign {string} holding add-to-selection`
+  `I click the cell (x, z)` (the cell's centre), `I click sign {string} holding add-to-selection`
 - `I double-click sign {string}`: click, then again only if `SwallowsDoubleClick` is false
 - `the click was taken by a sign`, `the click was left to the game`
+- `the game would select the {string} first at (x, z)`: what the game's own selection finds first at
+  the cell's centre (`GenUI.ThingsUnderMouse`), since a click left to the game selects nothing in a test
+- `the boards of signs {string} do not overlap`: compare `Building_NameSign.BoardRect`, each pair
 
 **Placing and building**
 
@@ -71,7 +74,8 @@ Same approach as Animal Gacha Machine's master save.
   `the tooltip of sign {string} shows the full name of {string}`
 - `sign {string} is drawn with the texture {string}`
 - `sign {string} draws the name cut with an ellipsis`, `... draws the name uncut`: wait some frames,
-  then read `DrawnContents`
+  then read `DrawnContents`. Both fail when the sign has nothing drawn (`DrawnContents` null or empty,
+  or no name in it)
 
 **Damage and pawns**
 
@@ -140,7 +144,7 @@ Same approach as Animal Gacha Machine's master save.
 ## SeveralSignsSteps (Phase 7)
 
 - `the drawn contents of signs {string} do not overlap`: wait frames, then compare `DrawnContents.Rect`,
-  not the boards
+  not the boards. Fails when any listed sign has nothing drawn (`DrawnContents` null or empty)
 - `{int} more name signs hang side by side on the wall north, starting at (x, z)`,
   `{int} more name markings lie side by side, starting at (x, z)`,
   `the map has {int} name signs and markings`

@@ -55,6 +55,23 @@ Feature: Colonist Name Plates - several signs together
     Then the drawn contents of signs "A, B" do not overlap
     And the drawn contents of signs "M, N" do not overlap
 
+  # Back to back they count as neighbours in one row, one tile apart (research R8's width rule).
+  @us5 @edge @master-save
+  Scenario: US5-1 - long names on signs back to back on an up-down wall never overlap
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"
+    And the colonist "Bram" is renamed with the nickname "Featherstonehaugh-Smythe"
+    And a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I move the camera to (125, 90)
+    And I set the camera size to 24
+    And the game runs for 60 ticks
+    Then the drawn contents of signs "A, B" do not overlap
+    Given I set the camera size to 11
+    And the game runs for 60 ticks
+    Then the drawn contents of signs "A, B" do not overlap
+
   @us5 @master-save
   Scenario: US5-2 - one colonist on two signs, each with its own skill
     Given "Ada" has "Crafting" at level 7 with 2 flames
