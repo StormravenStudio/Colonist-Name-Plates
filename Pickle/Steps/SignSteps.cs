@@ -94,6 +94,7 @@ namespace ColonistNamePlates.Steps
         [Then("the writing on sign {string} starts at the top of its board")]
         public async Task WritingAtTop(PickleContext ctx, string letter)
         {
+            await OnMain(() => PictureWatch.Install(ctx));
             await ctx.WaitFrames(5);
             await OnMain(() =>
             {
@@ -109,6 +110,7 @@ namespace ColonistNamePlates.Steps
         [Then("the writing on sign {string} is centred on its board")]
         public async Task WritingCentred(PickleContext ctx, string letter)
         {
+            await OnMain(() => PictureWatch.Install(ctx));
             await ctx.WaitFrames(5);
             await OnMain(() =>
             {
@@ -124,6 +126,7 @@ namespace ColonistNamePlates.Steps
         [Then("the writing on sign {string} is between {int} and {int} hundredths of a tile wide")]
         public async Task WritingWidth(PickleContext ctx, string letter, int least, int most)
         {
+            await OnMain(() => PictureWatch.Install(ctx));
             await ctx.WaitFrames(5);
             await OnMain(() =>
             {
@@ -501,7 +504,7 @@ namespace ColonistNamePlates.Steps
             ctx.Assert(Time.frameCount - drawn.Frame <= 2, $"sign \"{letter}\" is not being painted");
             if (drawn.Backing == SignBacking.Wood)
             {
-                AssertBackingIsPlank(ctx, letter, drawn.BackingUV);
+                AssertBackingIsPlank(ctx, letter, drawn.Rect);
             }
 
             return drawn;
@@ -509,9 +512,13 @@ namespace ColonistNamePlates.Steps
 
         // Every step that reads a drawing with a wooden backing checks what the backing shows: the
         // plank of that direction's picture and nothing else (contracts/defs-and-text.md).
-        private static void AssertBackingIsPlank(PickleContext ctx, string letter, Rect uv)
+        private static void AssertBackingIsPlank(PickleContext ctx, string letter, Rect position)
         {
-            Rot4 rotation = Sign(ctx, letter).parent.Rotation;
+            Thing sign = Sign(ctx, letter).parent;
+            Rot4 rotation = sign.Rotation;
+            Texture picture = sign.Graphic.MatAt(rotation, sign).mainTexture;
+            ctx.Assert(PictureWatch.TryGetRecent(picture, position, out Rect uv),
+                $"no draw of the picture of sign \"{letter}\" into its backing {position} was recorded");
             float left = rotation == Rot4.East ? 13f : rotation == Rot4.West ? 55f : 34f;
             Rect plank = Rect.MinMaxRect(left, 83f, left + 188f, 218f);
             // In pixels of the 256 picture from its top left, as the contract gives the plank.
@@ -533,6 +540,7 @@ namespace ColonistNamePlates.Steps
 
         private static async Task AssertBacking(PickleContext ctx, string letter, SignBacking wanted)
         {
+            await OnMain(() => PictureWatch.Install(ctx));
             await ctx.WaitFrames(5);
             await OnMain(() =>
             {

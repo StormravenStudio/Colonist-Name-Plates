@@ -16,7 +16,7 @@ too, so tests don't exercise a copy.
 | `SignClicks.SwallowsDoubleClick(map, mapPosition)` | whether a second quick click is ignored |
 | `Building_NameMarking.DeleteNow()` | the delete button |
 | `Building_NameSign.BoardRect` | the board on the map, for hit tests |
-| `CompNameSign.DrawnContents` | what was last painted, on both versions: `Rect` (all of it, including any part past the board), `Name` (as cut), `Icon` or `ShortLabel`, `Level`, `Flames`, `Grey`, `Backing` (none, grey or wood), `BackingUV` (the part of the picture a wood backing showed, as given to the GPU) |
+| `CompNameSign.DrawnContents` | what was last painted, on both versions: `Rect` (all of it, including any part past the board), `Name` (as cut), `Icon` or `ShortLabel`, `Level`, `Flames`, `Grey`, `Backing` (none, grey or wood). Which part of the picture a wood backing showed is not reported by the mod: the steps watch the draw itself |
 
 Rules for the steps:
 

@@ -44,10 +44,6 @@ namespace ColonistNamePlates
         /// <summary>What was painted behind the writing.</summary>
         public SignBacking Backing;
 
-        /// <summary>For a wood backing, the part of the sign's picture painted, as given to the GPU:
-        /// texture coordinates from the bottom left, 0 to 1. Otherwise all zero.</summary>
-        public Rect BackingUV;
-
         /// <summary>The frame it was painted in.</summary>
         public int Frame;
     }

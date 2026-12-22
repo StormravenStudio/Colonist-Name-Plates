@@ -57,8 +57,12 @@ Same approach as Animal Gacha Machine's master save.
   when the sign has nothing drawn, has no name drawn, or was last painted more than 2 frames ago
   (`DrawnContents.Frame`)
 - Every step above and below that reads a drawing this way, when the backing is `wood`, also requires
-  `DrawnContents.BackingUV` to be the plank of the sign's direction, each edge within 1.5 pixels of the
-  rectangles in [defs-and-text.md](./defs-and-text.md)
+  the picture really drawn into `DrawnContents.Rect` to be the plank of the sign's direction, each edge
+  within 1.5 pixels of the rectangles in [defs-and-text.md](./defs-and-text.md). A test-only Harmony
+  postfix records the texture coordinates of each draw of a sign picture, on
+  `GUI.DrawTextureWithTexCoordsImpl` in the game's `UnityStubs.dll`, to which every overload of
+  `GUI.DrawTextureWithTexCoords` forwards (`Widgets.DrawTexturePart` flips y and calls one of them).
+  Fails when no such draw was recorded in the last 2 frames
 - `the writing on sign {string} starts at the top of its board`: wait some frames; freshness as above.
   Project `BoardRect` to the screen (`MapToUIPosition`). First require `DrawnContents.Rect.height` to be
   more than 3 pixels over the board's height (fail otherwise: the case isn't being tested), then
