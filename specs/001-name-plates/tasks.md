@@ -115,7 +115,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T045g Change C1, wall signs only: a name too long for the board is cut to its first 4 letters and "…" (further only where the room beside is too small) in `Source/Drawing/SignContents.cs`; new name steps (Developer). wall-sign 52/52 and several-signs 11/11; @looks not rerun
 - [x] T046 Full test run passes, then merge. 2026-12-22: 201 of 204 in the full run; the 3 failures fell in about a minute when the game drew blank frames, and passed on rerun (several-signs 11/11, performance 1/1). The frame-time comparison is unreliable here (vsync stays on), so M5 is still a check by eye; painting 100 signs took 0.175 ms a frame. Some @looks screenshots from the blank minute are white: T047 takes them again
 - [x] T047 Look check of every state in quickstart.md against the approved art, at camera sizes 11 and 24. Look check: 96 screenshots from 51 `@looks` scenarios, all match the approved art (`_pickle-reports/ColonistNamePlates/2026-12-22_172818`)
-- [ ] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below
+- [x] T048 Progress update in `docs/updates/`, playtest build and instructions, with manual checks M1 to M5 and the points below. Playtest uploaded 2026-12-22 (item 3861361526)
 
 **Tell the customer in the playtest instructions**: names on directly adjacent signs are cut at the
 starting zoom, and a shown skill stacks its icon, level and flames on separate lines there; a blank marking shows only its outline; the marking can't be rotated; a new marking
