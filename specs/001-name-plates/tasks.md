@@ -108,9 +108,9 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T045 Code review and security review, findings fixed
 - [x] T045a Art round 1 changes (R13): scenarios (QA Analyst), the wall-below picture with chains (Artist), then the board's position and the shared-piece rule in `Defs/ThingDefs_Buildings/NameSigns.xml`, `Source/Signs/Building_NameSign.cs`, `Source/Signs/SignExtension.cs` and `Source/Map/MapComponent_NameSigns.cs` (Developer). Reviewed, fixes in 5e3464e; all 187 scenarios passed on it (2026-12-22)
 - [x] T045b Art round 2 changes (R14), scenarios: update `wall-sign.feature`, `several-signs.feature` and `looks.feature`, and contracts/test-steps.md (QA Analyst)
-- [ ] T045c [P] Four new wall sign pictures to the measurements in contracts/defs-and-text.md; marking and icons stay as they are (Artist)
+- [x] T045c [P] Four new wall sign pictures to the measurements in contracts/defs-and-text.md; marking and icons stay as they are (Artist)
 - [x] T045d Build R14: picture size, offsets, board rectangle per direction and menu icon in `Defs/ThingDefs_Buildings/NameSigns.xml` and `Source/Signs/SignExtension.cs`; sharing rules, brackets and pawn fade in `Source/Signs/Building_NameSign.cs` and `Source/Map/MapComponent_NameSigns.cs`; wooden plate and top-edge writing in `Source/Drawing/SignPainter.cs` and `Source/Drawing/SignContents.cs`; new steps (Developer)
-- [ ] T045e Game pictures checked against R14, readability on up-down walls included, then art round 3 to the customer
+- [x] T045e Game pictures checked against R14, readability on up-down walls included, then art round 3 to the customer. Found and fixed: the wood backing sampled the wrong part of the sign picture (2df22e7); wall-sign 49/49 and @looks 50/50 after it. Round 3 sent 2026-12-22, verdict awaited
 - [x] T045f Code review and security review of T045d, findings fixed (no code changes needed; the size-24 writing checks still have to run, in T045e)
 - [ ] T046 Full test run passes, then merge
 - [ ] T047 Look check of every state in quickstart.md against the approved art, at camera sizes 11 and 24
