@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Scenarios reviewed by the customer (2026-12-21); ready to plan
 
 **Input**: `docs/PRD.md` (Approved by the customer on 2026-12-21): signs you assign to a colonist, as a hanging wall sign or a floor marking, that show their name and optionally one skill, and select that colonist when clicked without moving the camera.
 
@@ -25,6 +25,14 @@ Answered by the customer:
 
 - Q: How does the player reach a sign that already has a colonist, to change or remove it? → A: The first click selects the colonist; clicking the same sign again selects the sign itself. A quick double-click still just selects the colonist.
 - Q: How big is the floor marking? → A: Two tiles wide and one tile high.
+
+Scenario review by the customer: she named nothing missing or wrong, and confirmed these choices:
+
+- Q: What do the signs cost? → A: 5 wood for the wall sign, 2 wood for the floor marking.
+- Q: Does a sign that goes blank remember its skill? → A: Yes. She asked whether this affects performance; it shouldn't, and SC-006 sets the performance goal for signs overall.
+- Q: Is the wood returned when a floor marking is deleted or built over? → A: No.
+- Q: Are crops sown on the tiles a floor marking covers? → A: No.
+- Q: What does clicking someone who is standing on a floor marking do? → A: It selects them, not the marking's colonist.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -246,9 +254,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 
 **Decided by the dev side**, where the PRD leaves it open or says "we decide"
 
-- Costs are 5 wood for the wall sign and 2 wood for the floor marking.
 - The floor marking stays readable on busy floors through a dark, partly see-through backing inside the outline. The final look is settled in the art review.
-- A sign that goes blank remembers its skill, so a replacement can be assigned in one step.
 - The marking always reads left to right on screen and can't be rotated.
 
 **Carried over from the PRD**
