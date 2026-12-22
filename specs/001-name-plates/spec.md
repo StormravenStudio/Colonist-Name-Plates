@@ -45,6 +45,12 @@ Art round 2 (2026-12-22). The customer asked for a different wall sign on each k
 - Q: The writing is often bigger than the board, and used to hide it behind a grey patch. Now that the plank is the whole sign, what happens? → A: The patch becomes the same wooden plank, stretched to fit, so a sign looks like a wooden sign at every zoom. The writing stays as big as it was.
 - Q: Two signs hang from facing walls over the same tile, in a passage one tile wide? → A: One moves up and the other down, so their boards don't overlap.
 
+Art round 3 (2026-12-22). The customer approved both wall signs and the size of the writing, and asked for shorter names on wall signs (change request C1). The floor marking's names stay as they were:
+
+- Q: What does a wall sign do with a long name? → A: A name that fits the normal board (shrunk down to the smallest size if need be) is written whole. A longer one is cut to its first 4 letters and "…", so the board keeps its normal width. Hovering still shows the full name.
+- Q: Is that judged per zoom level? → A: Yes. Zoomed out, more names are cut; zoomed in, they are written whole. Where even the cut name is wider than the board, the wooden backing stretches to hold it.
+- Q: When is the cut left out, or cut further? → A: A name is left whole if the cut version would be no narrower. Where a neighbouring sign leaves less room than 4 letters need, it is cut further, as before.
+
 Answered by the customer:
 
 - Q: How does the player reach a sign that already has a colonist, to change or remove it? → A: The first click selects the colonist; clicking the same sign again selects the sign itself. A quick double-click still just selects the colonist.
@@ -177,7 +183,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 
 - **The wall behind a sign is removed or destroyed**: the wall sign goes with it, as other wall-mounted things do.
 - **Fire and damage**: a wall sign is wooden and can burn or be damaged. A floor marking can't be damaged.
-- **Long names**: the sign shows the colonist's short name (their nickname, if they have one), shrunk to fit. If it still doesn't fit, it is cut with "…"; the tooltip always has the full name.
+- **Long names**: the sign shows the colonist's short name (their nickname, if they have one), shrunk to fit. If it still doesn't fit, it is cut with "…": on a floor marking, as many letters as fit; on a wall sign, to its first 4 letters when it is wider than the normal board. The tooltip always has the full name.
 - **Renamed colonist**: the sign shows the new name.
 - **Blank floor marking**: only the outline shows.
 
