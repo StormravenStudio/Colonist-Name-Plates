@@ -4,6 +4,14 @@ obj/
 *.user
 *.suo
 
+Assemblies/*.pdb
+Assemblies/*.deps.json
+Pickle/Assemblies/*.pdb
+Pickle/Assemblies/*.deps.json
+
+# Test saves the Pickle steps build themselves
+Pickle/Fixtures/
+
 # Visual Studio / VS Code
 .vs/
 

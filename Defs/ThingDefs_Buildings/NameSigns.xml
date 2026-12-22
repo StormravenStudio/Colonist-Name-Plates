@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- defNames are saved in games: never change them after release. -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>CNP_NameSign</defName>
+    <label>name sign</label>
+    <description>A small wooden sign that hangs on a wall and shows a colonist's name.</description>
+    <thingClass>ColonistNamePlates.Building_NameSign</thingClass>
+    <designationCategory>Furniture</designationCategory>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>ColonistNamePlates/NameSign</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.25,1.25)</drawSize>
+      <!-- The rotation faces the wall. Facing north or south the picture is centred on the wall tile;
+           facing east or west it stays over the sign's own tile, 0.06 towards the wall, where only the
+           arm's end reaches. These are for a sign with nothing to make room for, and also what the
+           ghost and blueprint use. Others are moved further in code (Building_NameSign,
+           research R14).
+           The height part puts it above the wall while the altitude layer below stays under other
+           buildings, which is the order the game picks clicked things in (research R2). -->
+      <drawOffsetNorth>(0,0.75,1)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0.76,-1)</drawOffsetSouth>
+      <drawOffsetEast>(0.06,0.75,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.06,0.75,0)</drawOffsetWest>
+      <damageData>
+        <enabled>false</enabled>
+      </damageData>
+    </graphicData>
+    <!-- The up-down wall's picture: the plank alone doesn't read as a sign. -->
+    <uiIconPath>ColonistNamePlates/NameSign_east</uiIconPath>
+    <altitudeLayer>DoorMoveable</altitudeLayer>
+    <drawerType>MapMeshOnly</drawerType>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <castEdgeShadows>false</castEdgeShadows>
+    <terrainAffordanceNeeded IsNull="True" />
+    <costList>
+      <WoodLog>5</WoodLog>
+    </costList>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <WorkToBuild>200</WorkToBuild>
+      <Flammability>1.0</Flammability>
+      <Mass>1</Mass>
+      <Beauty>0</Beauty>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <isAttachment>true</isAttachment>
+    </building>
+    <placeWorkers>
+      <li>Placeworker_AttachedToWall</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_AssignableToPawn">
+        <compClass>ColonistNamePlates.CompNameSign</compClass>
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+        <drawAssignmentOverlay>false</drawAssignmentOverlay>
+        <drawUnownedAssignmentOverlay>false</drawUnownedAssignmentOverlay>
+      </li>
+    </comps>
+    <modExtensions>
+      <!-- The plank inside the pictures: centre from the picture's centre and size, in tiles. In the
+           east and west pictures it sits to the side, away from the wall. It is 188x135 of 256
+           pixels, and is also stretched behind longer writing, so these must match the art. -->
+      <li Class="ColonistNamePlates.SignExtension">
+        <center>(0,-0.11)</center>
+        <centerEast>(-0.10,-0.11)</centerEast>
+        <centerWest>(0.10,-0.11)</centerWest>
+        <size>(0.92,0.66)</size>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>CNP_NameMarking</defName>
+    <label>name marking</label>
+    <description>A marking on the floor that shows a colonist's name. It can be walked over.</description>
+    <thingClass>ColonistNamePlates.Building_NameMarking</thingClass>
+    <designationCategory>Furniture</designationCategory>
+    <size>(2,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>ColonistNamePlates/NameMarking</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(2,1)</drawSize>
+      <damageData>
+        <enabled>false</enabled>
+      </damageData>
+    </graphicData>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <drawerType>MapMeshOnly</drawerType>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <castEdgeShadows>false</castEdgeShadows>
+    <useHitPoints>false</useHitPoints>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <blockPlants>true</blockPlants>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <costList>
+      <WoodLog>2</WoodLog>
+    </costList>
+    <statBases>
+      <WorkToBuild>100</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+    </building>
+    <placeWorkers>
+      <li>ColonistNamePlates.PlaceWorker_NameMarking</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_AssignableToPawn">
+        <compClass>ColonistNamePlates.CompNameSign</compClass>
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+        <drawAssignmentOverlay>false</drawAssignmentOverlay>
+        <drawUnownedAssignmentOverlay>false</drawUnownedAssignmentOverlay>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="ColonistNamePlates.SignExtension">
+        <center>(0,0)</center>
+        <size>(1.81,0.81)</size>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>
