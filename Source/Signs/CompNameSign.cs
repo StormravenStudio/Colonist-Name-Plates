@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace ColonistNamePlates
@@ -62,6 +63,54 @@ namespace ColonistNamePlates
         public void RefreshContents()
         {
             contents.Update(Colonist);
+        }
+
+        /// <summary>The hover tooltip, or null for a blank sign.</summary>
+        public string TipText
+        {
+            get
+            {
+                Pawn colonist = Colonist;
+                return colonist == null
+                    ? null
+                    : "CNP_TipName".Translate(colonist.Name?.ToStringFull ?? colonist.LabelShort).Resolve();
+            }
+        }
+
+        // Replaces the base buttons, which are worded for beds and thrones.
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            if (parent.Faction != Faction.OfPlayer)
+            {
+                yield break;
+            }
+
+            yield return new Command_Action
+            {
+                defaultLabel = "CNP_Assign".Translate(),
+                defaultDesc = "CNP_AssignDesc".Translate(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/AssignOwner"),
+                action = () => Find.WindowStack.Add(new Dialog_AssignBuildingOwner(this)),
+            };
+
+            if (Colonist != null)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "CNP_Unassign".Translate(),
+                    defaultDesc = "CNP_UnassignDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Designators/Cancel"),
+                    action = Unassign,
+                };
+            }
+        }
+
+        public override string CompInspectStringExtra()
+        {
+            Pawn colonist = Colonist;
+            return colonist == null
+                ? "CNP_InspectBlank".Translate().Resolve()
+                : "CNP_InspectAssigned".Translate(colonist.LabelShort).Resolve();
         }
 
         // The base versions unassign, which would clear signs on a gravship or a moved building.

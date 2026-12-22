@@ -40,11 +40,11 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 1.
 
-- [ ] T013 [P] [US1] Steps for placing, building by a real colonist, assigning and clicking in `Pickle/Steps/SignSteps.cs`, recording the camera before and after
-- [ ] T014 [US1] Create `Source/Map/SignClicks.cs`: hit test (R2) and the click table for blank and normal signs (R1), with the hooks in contracts/test-hooks.md
-- [ ] T015 [US1] Handle clicks and double-clicks in `MapComponentOnGUI` in `Source/Map/MapComponent_NameSigns.cs` (R1)
-- [ ] T016 [US1] Add the assign and unassign buttons and the inspect text in `Source/Signs/CompNameSign.cs`
-- [ ] T017 [US1] Add the hover tooltip in `Source/Map/MapComponent_NameSigns.cs`: full name, shown over the board, not through windows
+- [x] T013 [P] [US1] Steps for placing, building by a real colonist, assigning and clicking in `Pickle/Steps/SignSteps.cs`, recording the camera before and after
+- [x] T014 [US1] Create `Source/Map/SignClicks.cs`: hit test (R2) and the click table for blank and normal signs (R1), with the hooks in contracts/test-hooks.md
+- [x] T015 [US1] Handle clicks and double-clicks in `MapComponentOnGUI` in `Source/Map/MapComponent_NameSigns.cs` (R1)
+- [x] T016 [US1] Add the assign and unassign buttons and the inspect text in `Source/Signs/CompNameSign.cs`
+- [x] T017 [US1] Add the hover tooltip in `Source/Map/MapComponent_NameSigns.cs`: full name, shown over the board, not through windows
 - [ ] T018 [US1] Follow name changes, and shrink then cut long names, in `Source/Drawing/SignContents.cs`
 - [ ] T019 [US1] `wall-sign.feature` passes
 
