@@ -10,8 +10,8 @@
 | Contents | no | cached for drawing (below) |
 | Suspected gone | no | true after one "other world pawn" check (R4) |
 
-A marking also keeps the top, foundation and temporary terrain of its two tiles. Not saved: read again
-when it spawns.
+A marking also keeps the top, foundation, temporary and under-layer terrain of its two tiles, so that
+removing a top floor isn't read as laying a new one. Not saved: read again when it spawns.
 
 ## States
 
