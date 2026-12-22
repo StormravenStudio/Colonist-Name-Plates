@@ -29,7 +29,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T009 Create `Source/Signs/Building_NameSign.cs` and `Source/Signs/Building_NameMarking.cs`, registering with `Source/Map/MapComponent_NameSigns.cs` on spawn and despawn; `BoardRect` from the extension. The map component already refreshes contents every 30 ticks here, since names and levels depend on it before T035 adds the states
 - [x] T010 Create first versions of `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`: name only, font scaled by zoom, smallest size, growth past the board (R7, R8), and `DrawnContents` for the tests (contracts/test-hooks.md)
 - [x] T011 Settle the click and height risks in game and write the results into research.md: the click arrives before the selector acts (R1); the board is above walls in all four directions while a bench on the same tile still gets its own clicks (R2). Back-to-back signs on an up-down wall overlapped, so east and west boards now hang out from the wall
-- [ ] T011b A name reads at camera size 24 (R8), seen in a real screenshot. Needs the desktop unlocked, since the game draws no text while it is locked. If it fails, stop and update the plan
+- [x] T011b A name reads at camera size 24 (R8), seen in a real screenshot: it does (research.md; `Pickle/Features/readability.feature`)
 - [x] T012 `loads-cleanly` passes with the base game only and with all DLCs
 
 **Checkpoint**: push the branch, open the draft PR.

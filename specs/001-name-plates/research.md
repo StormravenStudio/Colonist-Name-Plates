@@ -14,7 +14,7 @@ made, and rendered the game camera into a texture. The probe code was temporary 
 |---|---|
 | R1, the click arrives before the selector acts | **Holds** (hand-made events, real game methods; a real mouse is still manual check M1) |
 | R2, board above walls in four directions, bench keeps its clicks | **Holds**. One finding, back-to-back signs on an up-down wall overlapped, is settled below |
-| R8, a name reads at camera size 24 | **Not checked**: no picture of the text could be taken. Needs a run with the desktop unlocked (task T011b) |
+| R8, a name reads at camera size 24 | **Holds**. Seen 2026-12-22 at 1920x1080: "Ada", "Bram" and "Sparks" are legible at the 10-pixel smallest size, about as small as pawn labels |
 
 **R1.** `MapComponentOnGUI` runs before `Selector.SelectorOnGUI` for both mouse-down and mouse-up.
 On a wall sign's board, the game alone selects the wall. With a throwaway handler that set
@@ -46,7 +46,8 @@ to 126.43. These spans are worked out from the def; the look is still to be seen
 **R8, numbers only** (1920x1080, taken from `DrawnContents`): at camera size 24 a tile is 22 pixels,
 the font is 10, a wall board is about 20 pixels wide, and the painted widths are 23 for "Ada", 28 for
 "Bram" and 36 for "Sparks". So even short names are slightly wider than a wall board at the starting
-zoom and get the dark backing. Whether they read well has not been seen.
+zoom and get the dark backing. A later screenshot with the desktop unlocked shows
+they read.
 
 ## R1. Clicking a sign
 
