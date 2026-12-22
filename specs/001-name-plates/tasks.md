@@ -61,7 +61,7 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 - [x] T022 [US2] Add the skill and its menu to `Source/Signs/CompNameSign.cs`; implements `Sign.Skill` as defined in data-model.md
 - [x] T023 [US2] Add icon, level, dash and flames to `Source/Drawing/SignContents.cs` and `Source/Drawing/SignPainter.cs`
 - [x] T024 [US2] Add the skill's name to the tooltip in `Source/Signs/CompNameSign.cs`
-- [ ] T025 [US2] `skills.feature` passes
+- [x] T025 [US2] `skills.feature` passes
 
 ## Phase 5: User Story 3, floor marking (P2)
 
