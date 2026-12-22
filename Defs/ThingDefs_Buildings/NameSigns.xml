@@ -15,11 +15,13 @@
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- The rotation faces the wall, so each offset moves the picture onto the wall. The height part
            puts it above the wall while the altitude layer below stays under other buildings, which is
-           the order the game picks clicked things in (research R2). -->
+           the order the game picks clicked things in (research R2).
+           East and west hang out from the wall, half on it (0.5, not 0.9), so back-to-back signs on an
+           up-down wall each keep their own half. -->
       <drawOffsetNorth>(0,0.75,0.9)</drawOffsetNorth>
       <drawOffsetSouth>(0,0.75,-0.9)</drawOffsetSouth>
-      <drawOffsetEast>(0.9,0.75,0)</drawOffsetEast>
-      <drawOffsetWest>(-0.9,0.75,0)</drawOffsetWest>
+      <drawOffsetEast>(0.5,0.75,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.5,0.75,0)</drawOffsetWest>
       <damageData>
         <enabled>false</enabled>
       </damageData>
