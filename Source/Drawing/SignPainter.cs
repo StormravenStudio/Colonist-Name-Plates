@@ -27,7 +27,8 @@ namespace ColonistNamePlates
 
             Vector2 low = new Vector3(board.xMin, 0f, board.yMin).MapToUIPosition();
             Vector2 high = new Vector3(board.xMax, 0f, board.yMax).MapToUIPosition();
-            int pixelsPerTile = Mathf.RoundToInt((high.x - low.x) / board.width);
+            // The same for every sign, so that all are laid out and placed at one zoom step.
+            int pixelsPerTile = Mathf.RoundToInt(Find.CameraDriver.CellSizePixels);
 
             if (style == null)
             {
@@ -42,16 +43,21 @@ namespace ColonistNamePlates
                 style.normal.textColor = Color.white;
             }
 
+            // Where this one goes depends on the signs above and below it, so all are placed.
+            sign.parent.Map.GetComponent<MapComponent_NameSigns>().PlaceContents(style, pixelsPerTile);
             contents.Layout(style, pixelsPerTile, board.size, maxWidthTiles);
 
             Vector2 center = (low + high) / 2f;
+            // Screen y grows downwards.
+            center.y -= contents.Shift;
             Rect rect = new Rect(Mathf.Round(center.x - contents.Size.x / 2f), Mathf.Round(center.y - contents.Size.y / 2f),
                 contents.Size.x, contents.Size.y);
 
             Color before = GUI.color;
             GUI.color = new Color(before.r, before.g, before.b, before.a * alpha);
 
-            if (contents.PastBoard)
+            // Writing moved off its board needs the backing as much as writing grown past it.
+            if (contents.PastBoard || Mathf.Abs(contents.Shift) >= 1f)
             {
                 GUI.DrawTexture(rect, TexUI.GrayTextBG);
             }
@@ -64,48 +70,55 @@ namespace ColonistNamePlates
                 GUI.color = new Color(GUI.color.r * shade, GUI.color.g * shade, GUI.color.b * shade, GUI.color.a);
             }
 
+            // What is painted is recorded where it is painted, so tests see only what really was.
+            DrawnContents drawn = sign.DrawnContents ?? (sign.DrawnContents = new DrawnContents());
+            drawn.Rect = rect;
+            drawn.Icon = null;
+            drawn.ShortLabel = null;
+            drawn.Level = null;
+            drawn.Flames = 0;
+            drawn.Grey = grey;
+            drawn.Frame = Time.frameCount;
+
             // The name, and under it the skill, as one block in the middle.
             float top = Mathf.Round(rect.y + (rect.height - contents.NameHeight - contents.SkillBlock.y) / 2f);
             style.fontSize = contents.NameFontPixels;
             GUI.Label(new Rect(rect.x, top, rect.width, contents.NameHeight), contents.ShownName, style);
+            drawn.Name = contents.ShownName;
 
             if (contents.Skill != null)
             {
-                PaintSkill(contents, center.x, top + contents.NameHeight, grey);
+                PaintSkill(contents, center.x, top + contents.NameHeight, grey, drawn);
             }
 
             GUI.color = before;
-
-            DrawnContents drawn = sign.DrawnContents ?? (sign.DrawnContents = new DrawnContents());
-            drawn.Rect = rect;
-            drawn.Name = contents.ShownName;
-            drawn.Icon = contents.Icon;
-            drawn.ShortLabel = contents.Skill == null ? null : contents.ShownShortLabel;
-            drawn.Level = contents.Level;
-            drawn.Flames = contents.Flames;
-            drawn.Grey = grey;
         }
 
-        private static void PaintSkill(SignContents contents, float centerX, float top, bool grey)
+        private static void PaintSkill(SignContents contents, float centerX, float top, bool grey,
+            DrawnContents drawn)
         {
             style.fontSize = contents.SkillFontPixels;
 
             if (contents.Icon != null)
             {
                 GUI.DrawTexture(Square(contents.SymbolRect, centerX, top), contents.Icon, ScaleMode.ScaleToFit);
+                drawn.Icon = contents.Icon;
             }
             else
             {
                 GUI.Label(At(contents.SymbolRect, centerX, top), contents.ShownShortLabel, style);
+                drawn.ShortLabel = contents.ShownShortLabel;
             }
 
             GUI.Label(At(contents.LevelRect, centerX, top), contents.Level, style);
+            drawn.Level = contents.Level;
 
             if (contents.Flames > 0)
             {
                 // The flames have colours of their own, which a tint alone would only darken.
                 GenUI.DrawTextureWithMaterial(Square(contents.FlamesRect, centerX, top),
                     SkillIcons.Flames(contents.Flames), grey ? TexUI.GrayscaleGUI : null);
+                drawn.Flames = contents.Flames;
             }
         }
 

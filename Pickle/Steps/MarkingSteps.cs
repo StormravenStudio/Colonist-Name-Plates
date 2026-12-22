@@ -58,6 +58,21 @@ namespace ColonistNamePlates.Steps
             });
         }
 
+        // As a gravship that lands turned puts it down: rotated, though the def allows no rotation.
+        // No placement check, which the game doesn't make then either.
+        [When("a name marking {string} is set down turned {word} at \\({int}, {int}\\)")]
+        public Task LayTurned(PickleContext ctx, string letter, string direction, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                Thing marking = ThingMaker.MakeThing(SignDefOf.CNP_NameMarking);
+                marking.SetFaction(Faction.OfPlayer);
+                GenSpawn.Spawn(marking, Cell(ctx, x, z), RequireMap(ctx), Direction(ctx, direction));
+                ctx.Assert(marking.Rotation == Rot4.North, $"the marking stayed turned {direction}");
+                NameSign(ctx, letter, marking);
+            });
+        }
+
         [When("I order a name marking at \\({int}, {int}\\)")]
         public Task Order(PickleContext ctx, int x, int z)
         {

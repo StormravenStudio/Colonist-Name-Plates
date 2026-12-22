@@ -64,8 +64,65 @@ namespace ColonistNamePlates
                 && !(def.building?.isPowerConduit ?? false);
         }
 
+        // A gravship that lands turned also turns what it carries, rotatable or not, which would
+        // leave the marking one wide and two high under level writing. It goes back to two wide on
+        // the first place at or beside its turned tiles that is free. With none free it stays on
+        // the western one, so that the assignment is never lost without a word.
+        private void LayLevel(Map map)
+        {
+            CellRect turned = GenAdj.OccupiedRect(Position, Rotation, def.size);
+
+            // Western tiles to try, best first. Turned right round it still lies on two tiles side
+            // by side, and keeps exactly those. Otherwise its own tile, then the other one it was
+            // turned onto, each as the western tile of the two and then as the eastern one.
+            var origins = new List<IntVec3>();
+            if (turned.Width == def.size.x)
+            {
+                origins.Add(new IntVec3(turned.minX, 0, turned.minZ));
+            }
+
+            origins.Add(Position);
+            origins.Add(Position + IntVec3.West);
+            foreach (IntVec3 cell in turned)
+            {
+                origins.Add(cell);
+                origins.Add(cell + IntVec3.West);
+            }
+
+            var placeWorker = new PlaceWorker_NameMarking();
+            IntVec3 chosen = origins[0];
+            foreach (IntVec3 origin in origins)
+            {
+                if (Fits(origin, map, placeWorker))
+                {
+                    chosen = origin;
+                    break;
+                }
+            }
+
+            if (!GenAdj.OccupiedRect(chosen, Rot4.North, def.size).InBounds(map))
+            {
+                chosen += IntVec3.West;
+            }
+
+            Rotation = Rot4.North;
+            Position = chosen;
+        }
+
+        private bool Fits(IntVec3 origin, Map map, PlaceWorker placeWorker)
+        {
+            return GenAdj.OccupiedRect(origin, Rot4.North, def.size).InBounds(map)
+                && GenConstruct.CanBuildOnTerrain(def, origin, map, Rot4.North)
+                && placeWorker.AllowsPlacing(def, origin, Rot4.North, map, this, this).Accepted;
+        }
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
+            if (Rotation != Rot4.North)
+            {
+                LayLevel(map);
+            }
+
             base.SpawnSetup(map, respawningAfterLoad);
             floors.Clear();
             foreach (IntVec3 cell in this.OccupiedRect())

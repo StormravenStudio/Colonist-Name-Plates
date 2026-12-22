@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -33,6 +34,8 @@ namespace ColonistNamePlates
             CompNameSign sign = SignAt(map, mapPosition);
             MapComponent_NameSigns register = map.GetComponent<MapComponent_NameSigns>();
             register.LastClicked = sign;
+            register.LastClickTime = Time.realtimeSinceStartup;
+            register.LastClickScreen = mapPosition.MapToUIPosition();
             if (sign == null)
             {
                 return false;
@@ -73,12 +76,67 @@ namespace ColonistNamePlates
             return true;
         }
 
-        /// <summary>Whether the second click of a double-click is ignored: the first one was on this
-        /// same sign.</summary>
+        /// <summary>Whether the second mouse-down of a double-click is used up: the first click was
+        /// on this same sign, just now and in the same place, and nothing else is waiting for this
+        /// one. A yes is given only once for each click.</summary>
         public static bool SwallowsDoubleClick(Map map, Vector3 mapPosition)
         {
+            Vector2 screen = mapPosition.MapToUIPosition();
+            // The handler runs before windows, buttons, designators and the targeter see the event.
+            if (PointerOnUI(screen) || Find.DesignatorManager.SelectedDesignator != null || Find.Targeter.IsTargeting)
+            {
+                return false;
+            }
+
+            MapComponent_NameSigns register = map.GetComponent<MapComponent_NameSigns>();
             CompNameSign sign = SignAt(map, mapPosition);
-            return sign != null && sign == map.GetComponent<MapComponent_NameSigns>().LastClicked;
+            if (sign == null || sign != register.LastClicked
+                || Time.realtimeSinceStartup - register.LastClickTime > SignConstants.DoubleClickSeconds
+                || (screen - register.LastClickScreen).magnitude > SignConstants.DoubleClickSlackPixels)
+            {
+                return false;
+            }
+
+            register.LastClicked = null;
+            return true;
+        }
+
+        /// <summary>Whether this screen position (y downwards) is on something of the interface
+        /// rather than on the map: a window, the colonist bar, a command button, the main buttons or
+        /// the resource readout.</summary>
+        internal static bool PointerOnUI(Vector2 screen)
+        {
+            return Find.WindowStack.GetWindowAt(screen) != null
+                || Find.ColonistBar.ColonistOrCorpseAt(screen) != null
+                || MapGizmoUtility.LastMouseOverGizmo != null
+                || (screen.y > UI.screenHeight - SignConstants.MainButtonsHeightPixels && screen.y <= UI.screenHeight)
+                || OnResourceReadout(screen);
+        }
+
+        // The game keeps the readout's height to itself.
+        private static readonly FieldInfo ReadoutField =
+            typeof(MapInterface).GetField("resourceReadout", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly FieldInfo ReadoutHeightField =
+            typeof(ResourceReadout).GetField("lastDrawnHeight", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static bool OnResourceReadout(Vector2 screen)
+        {
+            if (screen.x < 0f || screen.x >= SignConstants.ResourceReadoutRightPixels
+                || screen.y < SignConstants.ResourceReadoutTopPixels)
+            {
+                return false;
+            }
+
+            object readout = ReadoutField?.GetValue(Find.MapUI);
+            if (readout == null || !(ReadoutHeightField?.GetValue(readout) is float height))
+            {
+                return false;
+            }
+
+            float room = UI.screenHeight - SignConstants.ResourceReadoutTopPixels
+                - SignConstants.ResourceReadoutBottomMarginPixels;
+            return screen.y < SignConstants.ResourceReadoutTopPixels + Mathf.Min(height, room);
         }
 
         private static CompNameSign BoardAt(Map map, Vector3 mapPosition)

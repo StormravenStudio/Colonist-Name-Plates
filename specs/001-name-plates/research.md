@@ -29,8 +29,9 @@ bench or chair on a sign's own tile selects the bench or chair; an empty sign ti
 
 Finding: a sign on tile (124, z) and one on (126, z) hang on the same wall tile from either side. With
 the picture moved 0.9 of a tile onto the wall, as the game does with its own wall attachments, their
-boards had 0.66 of a tile in common. Signs back to back on a left-right wall each get their own half
-and do not overlap.
+boards had 0.66 of a tile in common. Signs back to back on a left-right wall had 0.05 of a tile in
+common with the picture moved 0.9; code review (2026-12-22) changed north and south to 0.87, which
+leaves their boards just apart. Their writing is taller than the boards and is moved apart (R8).
 
 **Decision** (2026-12-22): east and west pictures move only 0.5 of a tile, so the sign hangs out from
 the wall on its own side, as its bracket art shows. The boards then span x 124.57 to 125.43 and 125.57
@@ -78,8 +79,11 @@ left to the game.
 `Selector.Select` never moves the camera when the thing is on the current map.
 
 **Double-click**: the second mouse-down arrives with `clickCount == 2`, and the game would then select
-everything matching on screen. If the click before it was on this same sign, we call `Event.Use()` on
-that mouse-down. The drag box never starts, so its mouse-up does nothing either.
+everything matching on screen. If the click before it was on this same sign, just now and at about the
+same screen position, we call `Event.Use()` on that mouse-down. The drag box never starts, so its
+mouse-up does nothing either. Our handler runs before windows, buttons, designators and the targeter,
+so it leaves the event alone when the pointer is on the interface, a designator is selected or the
+targeter is busy.
 
 **Alternatives considered**
 - Harmony prefix on `Selector.SelectUnderMouse`: works, but the constitution puts patches last and
@@ -212,6 +216,19 @@ narrow spaces does an icon shrink or a short skill label get cut. "Same row" mea
 than 0.75 of a tile apart in height and at least 0.25 of a tile apart sideways. Blank signs limit
 their neighbours too. At the two
 furthest zoom levels the contents are hidden, as the game does with its own labels.
+
+**Above and below** (code review, 2026-12-22): at starting zoom a name with a skill is more than a
+tile high, so signs back to back on a left-right wall, a wall sign over a marking, and signs or
+markings in consecutive rows would write over each other. Nothing is cut or shrunk for this. Contents
+that share screen columns are moved apart vertically, only as far as needed: the two of a pair give
+way equally, and in a longer stack the rest goes upwards (`SignStacking`). Moved contents get the
+dark backing. Boards and click areas stay where they are. The limit of this: in a tall stack (several
+consecutive rows with skills, far zoomed out) the writing drifts off its own sign, by about a quarter
+of a tile per extra row at the starting zoom; the order is kept, and zooming in puts it back.
+
+**Turned marking** (same review): a gravship landing turns what it carries, rotatable or not. The
+marking is laid two wide again, on the free place at or beside its turned tiles; with none free it
+stays on the western one rather than losing its colonist.
 
 **Consequence to tell the customer**: signs on directly adjacent tiles have about 22 pixels each at
 starting zoom, so names are cut there and read in full when zoomed in. Leaving a tile between signs

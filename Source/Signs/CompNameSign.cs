@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -140,8 +141,22 @@ namespace ColonistNamePlates
             Pawn colonist = Colonist;
             away = colonist != null && parent.Spawned
                 && ColonistWhereabouts.Of(colonist, parent.Map) != Whereabouts.Here;
-            contents.Update(colonist, Skill);
+            if (contents.Update(colonist, Skill) && parent.Spawned)
+            {
+                parent.Map.GetComponent<MapComponent_NameSigns>().ContentsChanged();
+            }
         }
+
+        /// <summary>How far the contents may grow past the board, for this kind of sign.</summary>
+        internal float MaxWidthTiles => parent is Building_NameMarking
+            ? SignConstants.MarkingMaxWidthTiles
+            : SignConstants.WallSignMaxWidthTiles;
+
+        private Func<string> tipGetter;
+
+        /// <summary><see cref="TipText"/> for the game to ask for only when it shows the
+        /// tooltip.</summary>
+        internal Func<string> TipGetter => tipGetter ?? (tipGetter = () => TipText);
 
         /// <summary>The hover tooltip, or null for a blank sign.</summary>
         public string TipText
@@ -167,31 +182,47 @@ namespace ColonistNamePlates
             return skill.skillLabel.CapitalizeFirst();
         }
 
+        /// <summary>The skill button. With several signs selected the game shows one button for
+        /// those with the same skill, and the choice made there goes to all of them.</summary>
+        private sealed class Command_Skill : Command_Action
+        {
+            public CompNameSign sign;
+
+            public override void ProcessGroupInput(Event ev, List<Gizmo> group)
+            {
+                // Takes the place of the list the clicked button has just opened for its own sign.
+                OpenSkillList(group.OfType<Command_Skill>().Select(c => c.sign).ToList());
+            }
+        }
+
         private Command_Action SkillButton()
         {
             SkillDef skill = Skill;
             Texture2D icon = skill == null ? null : SkillIcons.IconFor(skill);
-            return new Command_Action
+            return new Command_Skill
             {
+                sign = this,
                 defaultLabel = "CNP_Skill".Translate(skill == null ? "CNP_NoSkill".Translate().Resolve() : SkillName(skill)),
                 defaultDesc = "CNP_SkillDesc".Translate(),
                 icon = icon ?? ContentFinder<Texture2D>.Get("UI/Icons/PassionMajor"),
-                action = OpenSkillList,
+                // One list for the group, not one from each of its buttons.
+                alsoClickIfOtherInGroupClicked = false,
+                action = () => OpenSkillList(new List<CompNameSign> { this }),
             };
         }
 
         // "No skill", then every skill in the order of the game's own skill list.
-        private void OpenSkillList()
+        private static void OpenSkillList(List<CompNameSign> chosenFor)
         {
             var options = new List<FloatMenuOption>
             {
-                new FloatMenuOption("CNP_NoSkill".Translate(), () => SetSkill(null)),
+                new FloatMenuOption("CNP_NoSkill".Translate(), () => chosenFor.ForEach(s => s.SetSkill(null))),
             };
 
             foreach (SkillDef skill in DefDatabase<SkillDef>.AllDefsListForReading.OrderByDescending(s => s.listOrder))
             {
                 SkillDef chosen = skill;
-                options.Add(new FloatMenuOption(SkillName(chosen), () => SetSkill(chosen)));
+                options.Add(new FloatMenuOption(SkillName(chosen), () => chosenFor.ForEach(s => s.SetSkill(chosen))));
             }
 
             Find.WindowStack.Add(new FloatMenu(options));

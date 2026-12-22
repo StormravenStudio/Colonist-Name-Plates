@@ -16,6 +16,12 @@ namespace ColonistNamePlates
         private bool neighboursChanged;
         private readonly List<Rect> boards = new List<Rect>();
 
+        // Where the writing goes, worked out again when the zoom, a sign or what it shows changes.
+        private bool placementChanged = true;
+        private int placedAtStep;
+        private readonly List<SignContents> placed = new List<SignContents>();
+        private readonly List<Rect> wanted = new List<Rect>();
+
         public MapComponent_NameSigns(Map map) : base(map)
         {
         }
@@ -26,6 +32,12 @@ namespace ColonistNamePlates
         /// <summary>The sign the last click was on, or null when it was left to the game. Used for
         /// double-clicks.</summary>
         internal CompNameSign LastClicked { get; set; }
+
+        /// <summary>When that click was, in real seconds.</summary>
+        internal float LastClickTime { get; set; }
+
+        /// <summary>Where on the screen that click was.</summary>
+        internal Vector2 LastClickScreen { get; set; }
 
         // The game calls this before its selector sees the same event (research R1).
         public override void MapComponentOnGUI()
@@ -40,7 +52,7 @@ namespace ColonistNamePlates
             {
                 // Otherwise the game selects everything on screen that matches what is now under
                 // the pointer.
-                if (!OverColonistBar() && SignClicks.SwallowsDoubleClick(map, UI.MouseMapPosition()))
+                if (SignClicks.SwallowsDoubleClick(map, UI.MouseMapPosition()))
                 {
                     current.Use();
                 }
@@ -69,7 +81,7 @@ namespace ColonistNamePlates
 
         private void Tooltip(Vector2 mouse)
         {
-            if (Find.WindowStack.GetWindowAt(UI.MousePositionOnUIInverted) != null || OverColonistBar())
+            if (SignClicks.PointerOnUI(UI.MousePositionOnUIInverted))
             {
                 return;
             }
@@ -78,7 +90,7 @@ namespace ColonistNamePlates
             if (sign?.Colonist != null)
             {
                 Rect underPointer = new Rect(mouse.x - 1f, mouse.y - 1f, 2f, 2f);
-                TooltipHandler.TipRegion(underPointer, new TipSignal(sign.TipText, sign.parent.thingIDNumber));
+                TooltipHandler.TipRegion(underPointer, new TipSignal(sign.TipGetter, sign.parent.thingIDNumber));
             }
         }
 
@@ -158,7 +170,8 @@ namespace ColonistNamePlates
                 return;
             }
 
-            // Once for however many signs came and went since the last frame, before any is painted.
+            // Once for however many signs came and went since the last frame, before the next
+            // painting.
             if (neighboursChanged)
             {
                 neighboursChanged = false;
@@ -213,6 +226,7 @@ namespace ColonistNamePlates
         {
             signs.Add(sign);
             neighboursChanged = true;
+            placementChanged = true;
             sign.RefreshContents();
         }
 
@@ -220,6 +234,48 @@ namespace ColonistNamePlates
         {
             signs.Remove(sign);
             neighboursChanged = true;
+            placementChanged = true;
+        }
+
+        /// <summary>Something a sign shows changed, so where the writing goes may have too.</summary>
+        internal void ContentsChanged()
+        {
+            placementChanged = true;
+        }
+
+        /// <summary>Moves the writing of signs above and below each other apart (research R8). Cheap
+        /// unless something changed.</summary>
+        internal void PlaceContents(GUIStyle style, int pixelsPerTile)
+        {
+            if (!placementChanged && pixelsPerTile == placedAtStep)
+            {
+                return;
+            }
+
+            placementChanged = false;
+            placedAtStep = pixelsPerTile;
+            placed.Clear();
+            wanted.Clear();
+            for (int i = 0; i < signs.Count; i++)
+            {
+                SignContents contents = signs[i].Contents;
+                contents.Shift = 0f;
+                if (contents.Name == null)
+                {
+                    continue;
+                }
+
+                Rect board = SignExtension.BoardRectFor(signs[i].parent);
+                contents.Layout(style, pixelsPerTile, board.size, signs[i].MaxWidthTiles);
+                placed.Add(contents);
+                wanted.Add(new Rect(board.center * pixelsPerTile - contents.Size / 2f, contents.Size));
+            }
+
+            float[] shifts = SignStacking.Shifts(wanted);
+            for (int i = 0; i < placed.Count; i++)
+            {
+                placed[i].Shift = shifts[i];
+            }
         }
 
         // Tells each sign how wide it may be between its neighbours (research R8).
@@ -244,6 +300,8 @@ namespace ColonistNamePlates
 
                 signs[i].Contents.RoomTiles = room;
             }
+
+            placementChanged = true;
         }
 
         public override void MapComponentTick()

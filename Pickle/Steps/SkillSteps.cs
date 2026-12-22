@@ -19,6 +19,7 @@ namespace ColonistNamePlates.Steps
     public class SkillSteps
     {
         private const string TestSkillDefName = "CNP_TestSkill";
+        private const float PaintCheckCameraSize = 11f;
 
         // ====================================================================================
         // Skills and passions
@@ -171,63 +172,77 @@ namespace ColonistNamePlates.Steps
         }
 
         // ====================================================================================
-        // What the sign holds to show
+        // What the sign holds to show, and what is painted of it
         // ====================================================================================
 
         [Then("sign {string} shows no skill")]
-        public Task ShowsNoSkill(PickleContext ctx, string letter)
+        public async Task ShowsNoSkill(PickleContext ctx, string letter)
         {
-            return OnMain(() =>
+            bool assigned = await OnMain(() =>
             {
                 SignContents shown = Sign(ctx, letter).Contents;
                 ctx.Assert(shown.Skill == null && shown.Icon == null && shown.ShortLabel == null
                         && shown.Level == null && shown.Flames == 0,
                     $"sign \"{letter}\" shows {shown.Skill?.defName}, level \"{shown.Level}\", {shown.Flames} flames");
+                return shown.Name != null;
             });
+
+            // Nothing at all is painted on a blank sign.
+            if (assigned)
+            {
+                await AssertPainted(ctx, letter, drawn =>
+                    drawn.Icon == null && drawn.ShortLabel == null && drawn.Level == null && drawn.Flames == 0);
+            }
         }
 
         [Then("sign {string} shows the icon of {string}")]
-        public Task ShowsIcon(PickleContext ctx, string letter, string skill)
+        public async Task ShowsIcon(PickleContext ctx, string letter, string skill)
         {
-            return OnMain(() =>
+            Texture2D icon = await OnMain(() =>
             {
                 SignContents shown = Sign(ctx, letter).Contents;
                 Texture2D expected = ContentFinder<Texture2D>.Get("ColonistNamePlates/Skills/" + skill, false);
                 ctx.Require(expected != null, $"no icon texture for {skill}");
                 ctx.Assert(shown.Skill == Skill(ctx, skill) && shown.Icon == expected,
                     $"sign \"{letter}\" shows {shown.Skill?.defName ?? "no skill"} with \"{shown.Icon?.name ?? shown.ShortLabel}\"");
+                return expected;
             });
+            await AssertPainted(ctx, letter, drawn => drawn.Icon == icon);
         }
 
         [Then("sign {string} shows level {string}")]
-        public Task ShowsLevel(PickleContext ctx, string letter, string level)
+        public async Task ShowsLevel(PickleContext ctx, string letter, string level)
         {
-            return OnMain(() =>
+            await OnMain(() =>
             {
                 string shown = Sign(ctx, letter).Contents.Level;
                 ctx.Assert(shown == level, $"sign \"{letter}\" shows level \"{shown}\", not \"{level}\"");
             });
+            await AssertPainted(ctx, letter, drawn => drawn.Level == level);
         }
 
         [Then("sign {string} shows {int} flames")]
-        public Task ShowsFlames(PickleContext ctx, string letter, int flames)
+        public async Task ShowsFlames(PickleContext ctx, string letter, int flames)
         {
-            return OnMain(() =>
+            await OnMain(() =>
             {
                 int shown = Sign(ctx, letter).Contents.Flames;
                 ctx.Assert(shown == flames, $"sign \"{letter}\" shows {shown} flames, not {flames}");
             });
+            await AssertPainted(ctx, letter, drawn => drawn.Flames == flames);
         }
 
         [Then("sign {string} shows the short name {string} in place of an icon, ignoring case")]
-        public Task ShowsShortName(PickleContext ctx, string letter, string text)
+        public async Task ShowsShortName(PickleContext ctx, string letter, string text)
         {
-            return OnMain(() =>
+            await OnMain(() =>
             {
                 SignContents shown = Sign(ctx, letter).Contents;
                 ctx.Assert(shown.Icon == null && string.Equals(shown.ShortLabel, text, StringComparison.OrdinalIgnoreCase),
                     $"sign \"{letter}\" shows \"{shown.Icon?.name ?? shown.ShortLabel}\"");
             });
+            await AssertPainted(ctx, letter, drawn =>
+                drawn.Icon == null && string.Equals(drawn.ShortLabel, text, StringComparison.OrdinalIgnoreCase));
         }
 
         [Then("the tooltip of sign {string} shows the full name of {string} and nothing else")]
@@ -284,6 +299,48 @@ namespace ColonistNamePlates.Steps
             pawn.Name = new NameTriple(name, name, "Young");
             GenSpawn.Spawn(pawn, Cell(ctx, x, z), RequireMap(ctx));
             NamePawn(ctx, name, pawn);
+        }
+
+        /// <summary>Brings the sign into view close up, checks what was painted on it from then on,
+        /// and puts the camera back. Not for the main thread: it waits for frames.</summary>
+        private static async Task AssertPainted(PickleContext ctx, string letter, Func<DrawnContents, bool> expected)
+        {
+            FieldInfo rootPos = AccessTools.Field(typeof(CameraDriver), "rootPos");
+            Vector3 position = default;
+            float size = 0f;
+            int since = 0;
+            Map viewed = null;
+            await OnMain(() =>
+            {
+                ctx.Require(rootPos != null, "the camera's position field was not found");
+                viewed = RequireMap(ctx);
+                position = (Vector3)rootPos.GetValue(Find.CameraDriver);
+                size = Find.CameraDriver.RootSize;
+                since = Time.frameCount;
+                Thing thing = Sign(ctx, letter).parent;
+                Current.Game.CurrentMap = thing.Map;
+                Find.CameraDriver.SetRootPosAndSize(thing.DrawPos, PaintCheckCameraSize);
+            });
+
+            try
+            {
+                await ctx.WaitFrames(5);
+                await OnMain(() =>
+                {
+                    DrawnContents drawn = Sign(ctx, letter).DrawnContents;
+                    ctx.Assert(drawn != null && drawn.Frame > since, $"nothing was painted on sign \"{letter}\"");
+                    ctx.Assert(expected(drawn),
+                        $"sign \"{letter}\" is painted with \"{drawn.Icon?.name ?? drawn.ShortLabel}\", level \"{drawn.Level}\", {drawn.Flames} flames");
+                });
+            }
+            finally
+            {
+                await OnMain(() =>
+                {
+                    Current.Game.CurrentMap = viewed;
+                    Find.CameraDriver.SetRootPosAndSize(position, size);
+                });
+            }
         }
 
         private static SkillDef Skill(PickleContext ctx, string defName)

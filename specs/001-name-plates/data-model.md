@@ -29,8 +29,8 @@ Normal/Grey --gone, unassign--> Blank   (skill kept)
 Normal/Grey --reassign-->       Normal or Grey, new colonist, same skill
 ```
 
-"Gone" is: dead, destroyed, no longer of the player's faction, a prisoner, kidnapped, or left behind
-for good. The order of checks is in research R4.
+"Gone" is: dead, destroyed, no longer of the player's faction, a prisoner, turned into a ghoul,
+kidnapped, or left behind for good. The order of checks is in research R4.
 
 Changing between free colonist and slave changes nothing. A blank sign never fills itself again.
 

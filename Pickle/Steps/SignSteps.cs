@@ -68,6 +68,21 @@ namespace ColonistNamePlates.Steps
             });
         }
 
+        // The mouse-down that would follow the last click, asked of the handler's own logic.
+        [Then("a second quick click on sign {string} is used up")]
+        public Task SecondClickUsedUp(PickleContext ctx, string letter)
+        {
+            return OnMain(() => ctx.Assert(SignClicks.SwallowsDoubleClick(RequireMap(ctx), BoardPoint(Sign(ctx, letter))),
+                "the second click was left to the game"));
+        }
+
+        [Then("a second quick click on sign {string} is left to the game")]
+        public Task SecondClickLeft(PickleContext ctx, string letter)
+        {
+            return OnMain(() => ctx.Assert(!SignClicks.SwallowsDoubleClick(RequireMap(ctx), BoardPoint(Sign(ctx, letter))),
+                "the second click was used up"));
+        }
+
         [Then("the click was taken by a sign")]
         public Task ClickTaken(PickleContext ctx)
         {

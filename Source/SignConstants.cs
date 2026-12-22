@@ -45,5 +45,26 @@ namespace ColonistNamePlates
         /// <summary>Boards whose centres are at least this far apart sideways, in tiles, are beside
         /// each other. Closer ones are above and below, as back to back on a left-right wall.</summary>
         public const float SidewaysTiles = 0.25f;
+
+        /// <summary>Real seconds within which a second click counts as the rest of a double-click on
+        /// a sign.</summary>
+        public const float DoubleClickSeconds = 0.5f;
+
+        /// <summary>Screen pixels the pointer may move between the two clicks of a
+        /// double-click.</summary>
+        public const float DoubleClickSlackPixels = 8f;
+
+        /// <summary>Height of the game's row of main buttons along the bottom of the
+        /// screen.</summary>
+        public const float MainButtonsHeightPixels = 36f;
+
+        /// <summary>Right edge of the game's resource readout, at the left of the screen.</summary>
+        public const float ResourceReadoutRightPixels = 126f;
+
+        /// <summary>Top edge of the game's resource readout.</summary>
+        public const float ResourceReadoutTopPixels = 7f;
+
+        /// <summary>Screen kept free below the resource readout, however long its list.</summary>
+        public const float ResourceReadoutBottomMarginPixels = 200f;
     }
 }

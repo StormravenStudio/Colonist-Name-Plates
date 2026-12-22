@@ -28,7 +28,9 @@ namespace ColonistNamePlates
         public static Whereabouts Of(Pawn pawn, Map signMap)
         {
             // The order matters: each check relies on the ones before it.
-            if (pawn == null || pawn.Destroyed || pawn.Dead || pawn.Faction != Faction.OfPlayer || pawn.IsPrisoner)
+            // A ghoul (subhuman) is no longer a colonist, and the assign list leaves them out.
+            if (pawn == null || pawn.Destroyed || pawn.Dead || pawn.Faction != Faction.OfPlayer || pawn.IsPrisoner
+                || pawn.IsSubhuman)
             {
                 return Whereabouts.Gone;
             }
@@ -48,6 +50,12 @@ namespace ColonistNamePlates
             if (!pawn.IsWorldPawn())
             {
                 // On the way somewhere.
+                return Whereabouts.Away;
+            }
+
+            // Asked first: the game calls a faction leader that wherever they are, travelling too.
+            if (pawn.IsCaravanMember() || PawnUtility.IsTravelingInTransportPodWorldObject(pawn))
+            {
                 return Whereabouts.Away;
             }
 

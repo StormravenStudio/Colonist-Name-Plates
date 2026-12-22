@@ -27,6 +27,9 @@ namespace ColonistNamePlates
 
         /// <summary>Painted grey, for a colonist who is away.</summary>
         public bool Grey;
+
+        /// <summary>The frame it was painted in.</summary>
+        public int Frame;
     }
 
     /// <summary>
@@ -109,6 +112,11 @@ namespace ColonistNamePlates
         /// <summary>True when the contents are bigger than the board and need their own backing.</summary>
         public bool PastBoard { get; private set; }
 
+        /// <summary>How far up the contents are moved from the board's middle, in screen pixels
+        /// (negative is down), to stay clear of a sign above or below. Set by the map's
+        /// register.</summary>
+        public float Shift { get; set; }
+
         /// <summary>The widest a sign's contents may be, in tiles, so as not to run into another
         /// sign's: each may use half the gap to the other on that side (research R8). Infinite when
         /// the other sign isn't beside it in the same row.</summary>
@@ -129,7 +137,8 @@ namespace ColonistNamePlates
 
         /// <param name="colonist">The sign's colonist, or null.</param>
         /// <param name="chosen">The sign's chosen skill, or null.</param>
-        public void Update(Pawn colonist, SkillDef chosen)
+        /// <returns>Whether anything shown changed.</returns>
+        public bool Update(Pawn colonist, SkillDef chosen)
         {
             string name = colonist?.LabelShort;
             SkillDef skill = colonist == null ? null : chosen;
@@ -148,7 +157,7 @@ namespace ColonistNamePlates
 
             if (name == Name && skill == Skill && newLevel == level && flames == Flames)
             {
-                return;
+                return false;
             }
 
             if (skill != Skill)
@@ -163,6 +172,7 @@ namespace ColonistNamePlates
             Flames = flames;
             Level = skill == null ? null : newLevel == DisabledLevel ? CannotDo : newLevel.ToStringCached();
             layoutStep = -1;
+            return true;
         }
 
         /// <param name="style">The text style.</param>
