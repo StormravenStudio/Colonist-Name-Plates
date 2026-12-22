@@ -88,9 +88,10 @@ namespace ColonistNamePlates
 
             // Writing moved off its board needs the backing as much as writing grown past it.
             SignBacking backing = SignBacking.None;
+            Rect backingUV = default;
             if (contents.PastBoard || Mathf.Abs(contents.Shift) >= 1f)
             {
-                backing = PaintBacking(sign.parent, rect);
+                backing = PaintBacking(sign.parent, rect, out backingUV);
             }
 
             // Away: the backing stays, everything written or drawn on it dims.
@@ -110,6 +111,7 @@ namespace ColonistNamePlates
             drawn.Flames = 0;
             drawn.Grey = grey;
             drawn.Backing = backing;
+            drawn.BackingUV = backingUV;
             drawn.Frame = Time.frameCount;
 
             // The name, and under it the skill, as one block in the middle.
@@ -128,15 +130,18 @@ namespace ColonistNamePlates
 
         // A wall sign's board stretched to fit, so it looks like a wooden sign at every zoom; the
         // grey of the game's own labels for a marking.
-        private static SignBacking PaintBacking(Thing sign, Rect rect)
+        private static SignBacking PaintBacking(Thing sign, Rect rect, out Rect uv)
         {
             if (sign is Building_NameSign
                 && sign.Graphic.MatAt(sign.Rotation, sign).mainTexture is Texture2D picture)
             {
-                Widgets.DrawTexturePart(rect, SignExtension.BoardInPicture(sign), picture);
+                // Not Widgets.DrawTexturePart, which takes uv from the top left and would flip it.
+                uv = SignExtension.BoardInPicture(sign);
+                GUI.DrawTextureWithTexCoords(rect, picture, uv);
                 return SignBacking.Wood;
             }
 
+            uv = default;
             GUI.DrawTexture(rect, TexUI.GrayTextBG);
             return SignBacking.Grey;
         }

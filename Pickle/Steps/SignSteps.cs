@@ -499,7 +499,27 @@ namespace ColonistNamePlates.Steps
             DrawnContents drawn = Sign(ctx, letter).DrawnContents;
             ctx.Assert(drawn != null && !drawn.Name.NullOrEmpty(), $"sign \"{letter}\" has no name drawn");
             ctx.Assert(Time.frameCount - drawn.Frame <= 2, $"sign \"{letter}\" is not being painted");
+            if (drawn.Backing == SignBacking.Wood)
+            {
+                AssertBackingIsPlank(ctx, letter, drawn.BackingUV);
+            }
+
             return drawn;
+        }
+
+        // Every step that reads a drawing with a wooden backing checks what the backing shows: the
+        // plank of that direction's picture and nothing else (contracts/defs-and-text.md).
+        private static void AssertBackingIsPlank(PickleContext ctx, string letter, Rect uv)
+        {
+            Rot4 rotation = Sign(ctx, letter).parent.Rotation;
+            float left = rotation == Rot4.East ? 13f : rotation == Rot4.West ? 55f : 34f;
+            Rect plank = Rect.MinMaxRect(left, 83f, left + 188f, 218f);
+            // In pixels of the 256 picture from its top left, as the contract gives the plank.
+            Rect shown = Rect.MinMaxRect(uv.xMin * 256f, (1f - uv.yMax) * 256f,
+                uv.xMax * 256f, (1f - uv.yMin) * 256f);
+            ctx.Assert(Mathf.Abs(shown.xMin - plank.xMin) <= 1.5f && Mathf.Abs(shown.xMax - plank.xMax) <= 1.5f
+                    && Mathf.Abs(shown.yMin - plank.yMin) <= 1.5f && Mathf.Abs(shown.yMax - plank.yMax) <= 1.5f,
+                $"the backing of sign \"{letter}\" shows {shown} of its picture, not the plank {plank}");
         }
 
         private static Rect BoardOnScreen(PickleContext ctx, string letter)
