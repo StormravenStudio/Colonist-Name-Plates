@@ -559,6 +559,9 @@ Feature: Colonist Name Plates - the wall sign
     Then sign "M" draws its writing on a grey backing
 
   # So that the arm above the board stays in sight.
+  # Both placement scenarios look at camera size 24, not 11. Fully zoomed in, the writing is only about
+  # 2.5 px taller than the board, so top-edge and centred writing are too close to tell apart. At 24
+  # the font is at its smallest size and the writing is clearly taller.
   @us1 @fr-003 @master-save
   Scenario: US1-3 - on an up-down wall, writing taller than the board starts at the board's top edge
     Given "Ada" has "Crafting" at level 14 with 2 flames
@@ -570,10 +573,7 @@ Feature: Colonist Name Plates - the wall sign
     And I set sign "A" to show "Crafting"
     And I set sign "B" to show "Crafting"
     And I move the camera to (125, 90)
-    And I set the camera size to 11
-    Then the writing on sign "A" starts at the top of its board
-    And the writing on sign "B" starts at the top of its board
-    Given I set the camera size to 24
+    And I set the camera size to 24
     Then the writing on sign "A" starts at the top of its board
     And the writing on sign "B" starts at the top of its board
 
@@ -584,9 +584,7 @@ Feature: Colonist Name Plates - the wall sign
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
     And I move the camera to (100, 110)
-    And I set the camera size to 11
-    Then the writing on sign "A" is centred on its board
-    Given I set the camera size to 24
+    And I set the camera size to 24
     Then the writing on sign "A" is centred on its board
 
   @us1 @master-save

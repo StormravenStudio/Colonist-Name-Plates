@@ -62,6 +62,10 @@ Same approach as Animal Gacha Machine's master save.
   `Rect.yMin` is within 1.5 pixels of the board's top edge on screen
 - `the writing on sign {string} is centred on its board`: the same, but `Rect.center.y` is within 1.5
   pixels of the board's centre on screen
+- For both placement steps: the 3 pixels are twice the 1.5 pixel tolerance, because top-edge and centred
+  writing differ by half the height over the board. Don't lower one without the other. Use them at camera
+  size 24. At 11 the writing (name and one skill line) is only about 2.5 pixels taller than the board
+  (24 against 21.6 at 1280x720, 35 against 32.4 at 1920x1080), too little to tell the two apart
 - `the writing on sign {string} is between {int} and {int} hundredths of a tile wide`: wait some frames;
   freshness as above. `DrawnContents.Rect.width / Find.CameraDriver.CellSizePixels * 100` is in that
   range, ends included
