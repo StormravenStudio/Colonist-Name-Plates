@@ -501,16 +501,66 @@ Feature: Colonist Name Plates - the wall sign
     Then sign "A" shows the name "Sparks"
     And the tooltip of sign "A" shows the full name of "Ada"
 
+  # Wall signs only: a name too long for the normal board is cut to its first 4 letters and "…", so
+  # the board keeps its normal width. Floor markings are not cut this way.
   @us1 @edge @master-save
-  Scenario: Edge - a name far too long is cut with an ellipsis and the tooltip keeps the full name
+  Scenario: Edge - a long name on a wall sign is cut to its first 4 letters and the tooltip keeps the full name
     Given a name sign "A" hangs on the wall north of (100, 109)
     And the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea-Featherstonehaugh"
     And I assign "Ada" to sign "A"
-    And I move the camera to (100, 109)
+    And I move the camera to (100, 110)
     And I set the camera size to 24
     When the game runs for 60 ticks
-    Then sign "A" draws the name cut with an ellipsis
+    Then sign "A" draws the name "Maxi…"
     And the tooltip of sign "A" shows the full name of "Ada"
+    Given I set the camera size to 11
+    And the game runs for 60 ticks
+    Then sign "A" draws the name "Maxi…"
+    And sign "A" draws its writing with no backing
+    And the writing on sign "A" is between 88 and 96 hundredths of a tile wide
+    Given "Ada" has "Crafting" at level 14 with 2 flames
+    And I set sign "A" to show "Crafting"
+    And the game runs for 60 ticks
+    Then sign "A" draws the name "Maxi…"
+
+  # Zoomed in, the board holds "Sparks" once the font has shrunk, so it is not cut.
+  @us1 @edge @master-save
+  Scenario: Edge - a name that fits the board with a smaller font is written whole
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And the colonist "Ada" is renamed with the nickname "Sparks"
+    And I assign "Ada" to sign "A"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    When the game runs for 60 ticks
+    Then sign "A" draws the name "Sparks"
+    And sign "A" draws its writing with no backing
+
+  # "Nnnni" is too long for the board at the starting zoom, but "Nnnn…" would be wider than the name
+  # itself. "Bram" has only four letters.
+  @us1 @edge @master-save
+  Scenario: Edge - a name is left whole when cutting it would make it no narrower
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall north of (104, 109)
+    And the colonist "Ada" is renamed with the nickname "Nnnni"
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I move the camera to (102, 110)
+    And I set the camera size to 24
+    When the game runs for 60 ticks
+    Then sign "A" draws the name "Nnnni"
+    And sign "A" draws its writing on a wood backing
+    And sign "B" draws the name "Bram"
+
+  # A marking keeps its old rule: it grows up to three tiles and shrinks the font before cutting.
+  @us3 @edge @master-save
+  Scenario: Edge - a long name on a floor marking is not cut to 4 letters
+    Given a name marking "M" lies at (100, 100)
+    And the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"
+    And I assign "Ada" to sign "M"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    When the game runs for 60 ticks
+    Then sign "M" draws the name uncut
 
   @us1 @edge @master-save
   Scenario: Edge - a short name is drawn whole at the starting zoom
@@ -539,8 +589,10 @@ Feature: Colonist Name Plates - the wall sign
     Given I move the camera to (124, 90)
     Then sign "B" draws its writing with no backing
     Given the colonist "Bram" is renamed with the nickname "Maximiliana-Bartholomea"
+    And I set the camera size to 24
     And the game runs for 60 ticks
-    Then sign "B" draws its writing on a wood backing
+    Then sign "B" draws the name "Maxi…"
+    And sign "B" draws its writing on a wood backing
     Given "Ada" has "Crafting" at level 14 with 2 flames
     And I set sign "A" to show "Crafting"
     And I move the camera to (100, 110)

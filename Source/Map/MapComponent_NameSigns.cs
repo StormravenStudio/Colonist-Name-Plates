@@ -316,7 +316,8 @@ namespace ColonistNamePlates
                 }
 
                 Rect board = SignExtension.BoardRectFor(signs[i].parent);
-                contents.Layout(style, pixelsPerTile, board.size, signs[i].MaxWidthTiles);
+                contents.Layout(style, pixelsPerTile, board.size, signs[i].MaxWidthTiles,
+                    signs[i].ShortensLongNames);
                 placed.Add(contents);
                 Vector2 middle = board.center * pixelsPerTile;
                 middle.y -= SignPainter.Drop(signs[i].parent, contents.Size.y, board.height * pixelsPerTile);

@@ -54,11 +54,20 @@ Feature: Colonist Name Plates - several signs together
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
     And the drawn contents of signs "M, N" do not overlap
+    # At the starting zoom the neighbour leaves less room than 4 letters need; zoomed in it doesn't.
+    And sign "A" draws fewer than 4 letters of the name before the ellipsis
+    And sign "B" draws fewer than 4 letters of the name before the ellipsis
+    Given I set the camera size to 11
+    And the game runs for 60 ticks
+    Then sign "A" draws the name "Maxi…"
+    And sign "B" draws the name "Feat…"
+    And the drawn contents of signs "A, B" do not overlap
+    And the drawn contents of signs "M, N" do not overlap
 
-  # Each board is on its own side of the wall, about 2.1 tiles from the other, so each name still has
-  # about the full two tiles (research R14). The names are far too long, so each fills what it has.
+  # Each board is on its own side of the wall, about 2.1 tiles from the other, so neither limits the
+  # other (research R14). The names are far too long, so each is cut to 4 letters.
   @us5 @edge @master-save
-  Scenario: US5-1 - long names on signs back to back on an up-down wall keep two tiles each and never overlap
+  Scenario: US5-1 - long names on signs back to back on an up-down wall are cut to 4 letters and never overlap
     Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"
     And the colonist "Bram" is renamed with the nickname "Featherstonehaugh-Smythe"
     And a name sign "A" hangs on the wall east of (124, 90)
@@ -69,13 +78,15 @@ Feature: Colonist Name Plates - several signs together
     And I set the camera size to 24
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
-    And the writing on sign "A" is between 160 and 201 hundredths of a tile wide
-    And the writing on sign "B" is between 160 and 201 hundredths of a tile wide
+    And sign "A" draws the name "Maxi…"
+    And sign "B" draws the name "Feat…"
     Given I set the camera size to 11
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
-    And the writing on sign "A" is between 160 and 201 hundredths of a tile wide
-    And the writing on sign "B" is between 160 and 201 hundredths of a tile wide
+    And sign "A" draws the name "Maxi…"
+    And sign "B" draws the name "Feat…"
+    And the writing on sign "A" is between 88 and 96 hundredths of a tile wide
+    And the writing on sign "B" is between 88 and 96 hundredths of a tile wide
 
   # Regression (code review): on a left-right wall the two signs stand two tiles apart, but their
   # boards are only about 0.7 of a tile apart in height (research R14), and at the starting zoom a
@@ -108,10 +119,13 @@ Feature: Colonist Name Plates - several signs together
     And I move the camera to (100, 109)
     And I set the camera size to 24
     And I note how wide sign "A" is painted
+    Then sign "A" draws the name "Maxi…"
     When a name sign "B" hangs on the wall north of (101, 109)
     Then sign "A" is painted narrower than noted
+    And sign "A" draws fewer than 4 letters of the name before the ellipsis
     When sign "B" is destroyed by damage
     Then sign "A" is painted as wide as noted
+    And sign "A" draws the name "Maxi…"
 
   @us5 @edge @master-save
   Scenario: US5-1 - a marking widens again when the marking beside it is deleted

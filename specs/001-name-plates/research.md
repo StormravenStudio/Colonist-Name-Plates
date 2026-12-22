@@ -213,7 +213,12 @@ a marking, wooden for a wall sign, R14), up to:
   is measured between board centres, not tiles: signs back to back on an up-down wall are one tile
   apart, like signs on adjacent tiles.
 
-If the name still doesn't fit, it is cut with "…", and the tooltip has the full name. The skill row
+A marking's name grows like this, and if it still doesn't fit, it is cut with "…". A wall sign's name
+never widens the sign to be written whole (change C1): one that doesn't fit the board at the smallest
+font is cut to its first 4 letters and "…", with the font as large as fits that cut, and the sign grows
+past the board only for the cut. It is left whole if the cut would be no narrower, and cut further,
+down to one letter, only where the room beside the sign is too small. This is judged per zoom step.
+The tooltip has the full name. The skill row
 is not cut to fit: at the smallest font the level and flames move onto further lines, and only in very
 narrow spaces does an icon shrink or a short skill label get cut. "Same row" means board centres less
 than 0.75 of a tile apart in height and at least 0.25 of a tile apart sideways. Blank signs limit
@@ -326,7 +331,7 @@ plank, 0.92 by 0.66 of a tile. Only its place in the picture and the arm differ.
 - **Arm** (east; west is mirrored): from x -0.50 to 0.66, so it ends 0.16 of a tile over the wall, z
   0.36 to 0.48, with two short hangers down to the board.
 - **Signs on both sides of an up-down wall** have board centres about 2.1 tiles apart. Nothing moves, and
-  each still gets the full two tiles for its writing. `SideSharedShiftTiles` goes. R13's known limit on
+  neither limits the other's writing. `SideSharedShiftTiles` goes. R13's known limit on
   wall corners goes too, since only north and south boards are on the wall.
 - **East and west signs on one tile** (a passage one tile wide): the east one moves up 0.35 and the west
   one down 0.35. That the game allows two attachments on one tile is assumed (**check in game**). The register works this out by the sign's own tile, as it does north and south by wall
@@ -340,7 +345,7 @@ plank, 0.92 by 0.66 of a tile. Only its place in the picture and the arm differ.
   east and west.
 - **Menu icon**: `NameSign_east`, as the plank alone doesn't read as a sign.
 
-**Writing.** Font sizes, the 10-pixel minimum, the width limits, flames and cutting (R8) don't change, so
+**Writing.** Font sizes, the 10-pixel minimum, the width limits, flames and cutting (R8) don't change with R14, so
 an up-down sign should read as well as a left-right one (**check in game**). Two changes:
 
 1. *Wooden plate.* With a skill, the writing is bigger than the board even fully zoomed in (roughly 60 by

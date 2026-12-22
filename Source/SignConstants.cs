@@ -35,6 +35,9 @@ namespace ColonistNamePlates
         /// <summary>Widest a marking's contents may grow, in tiles (research R8).</summary>
         public const float MarkingMaxWidthTiles = 3f;
 
+        /// <summary>Letters kept of a name too long for a wall sign's board.</summary>
+        public const int WallSignCutLetters = 4;
+
         /// <summary>How much of the gap to the nearest sign in the same row one sign's contents may
         /// use, so neighbours never overlap (research R8).</summary>
         public const float NeighbourGapShare = 0.5f;

@@ -99,7 +99,7 @@ namespace ColonistNamePlates
         /// Kept up to date by the map's register.</summary>
         public float RoomTiles { get; set; } = float.PositiveInfinity;
 
-        /// <summary>The name as it fits at the zoom step last laid out: whole, or cut with "…".</summary>
+        /// <summary>The name as painted at the zoom step last laid out: whole, or cut with "…".</summary>
         public string ShownName { get; private set; }
 
         /// <summary>The short label as it fits, or null.</summary>
@@ -195,7 +195,10 @@ namespace ColonistNamePlates
         /// <param name="pixelsPerTile">The zoom step: whole screen pixels per tile.</param>
         /// <param name="board">The board's size in tiles.</param>
         /// <param name="maxWidthTiles">How far the contents may grow past the board.</param>
-        public void Layout(GUIStyle style, int pixelsPerTile, Vector2 board, float maxWidthTiles)
+        /// <param name="shortensLongNames">Whether a name too long for the board is cut to a few
+        /// letters rather than growing past it.</param>
+        public void Layout(GUIStyle style, int pixelsPerTile, Vector2 board, float maxWidthTiles,
+            bool shortensLongNames)
         {
             float maxWidth = maxWidthTiles * pixelsPerTile;
             if (RoomTiles < float.PositiveInfinity)
@@ -216,7 +219,10 @@ namespace ColonistNamePlates
 
             float boardWidth = board.x * pixelsPerTile;
             float boardHeight = board.y * pixelsPerTile;
-            Vector2 text = FitName(style, pixelsPerTile, maxWidth - SidePadding * 2f);
+            float nameRoom = maxWidth - SidePadding * 2f;
+            Vector2 text = shortensLongNames
+                ? FitShortName(style, pixelsPerTile, Mathf.Min(boardWidth, maxWidth) - SidePadding * 2f, nameRoom)
+                : FitName(style, pixelsPerTile, nameRoom);
             NameHeight = text.y;
             SkillBlock = Skill == null ? Vector2.zero : FitSkill(style, pixelsPerTile, maxWidth);
 
@@ -251,31 +257,75 @@ namespace ColonistNamePlates
                 Mathf.RoundToInt(pixelsPerTile * SignConstants.NameFontTiles));
         }
 
-        // Sets NameFontPixels and ShownName for the room there is: the font shrinks first, down to
-        // the smallest size, and only then is the name cut. Returns the size of the text.
+        // The name fits of a marking and of a wall sign set NameFontPixels and ShownName and
+        // return the size of the text. The font shrinks first, down to the smallest size.
+
+        // A marking: the name is cut only when it doesn't fit even then.
         private Vector2 FitName(GUIStyle style, int pixelsPerTile, float room)
         {
-            NameFontPixels = BaseFontPixels(pixelsPerTile);
-            ShownName = Name;
-            Vector2 text = Measure(style, NameFontPixels, ShownName);
+            Vector2 text = ShrinkFont(style, pixelsPerTile, Name, room);
+            return CutToFit(style, text, Name.Length - 1, room);
+        }
 
+        // A wall sign: a name too long for the board is cut to its first letters, with the font as
+        // large as suits the cut. It is cut further only where the room beside the sign is too small.
+        private Vector2 FitShortName(GUIStyle style, int pixelsPerTile, float boardRoom, float room)
+        {
+            Vector2 text = ShrinkFont(style, pixelsPerTile, Name, boardRoom);
+            if (text.x <= boardRoom)
+            {
+                return text;
+            }
+
+            int letters = SignConstants.WallSignCutLetters;
+            if (Name.Length > letters)
+            {
+                // Never between the two halves of one character.
+                int length = char.IsHighSurrogate(Name[letters - 1]) ? letters - 1 : letters;
+                string cut = Cut(length);
+                // Both at the smallest size here. A cut that is no narrower is of no use.
+                if (Measure(style, NameFontPixels, cut).x < text.x)
+                {
+                    text = ShrinkFont(style, pixelsPerTile, cut, boardRoom);
+                }
+            }
+
+            return CutToFit(style, text, Mathf.Min(Name.Length - 1, letters), room);
+        }
+
+        private Vector2 ShrinkFont(GUIStyle style, int pixelsPerTile, string shown, float room)
+        {
+            NameFontPixels = BaseFontPixels(pixelsPerTile);
+            ShownName = shown;
+            Vector2 text = Measure(style, NameFontPixels, shown);
             while (text.x > room && NameFontPixels > SignConstants.SmallestFontPixels)
             {
                 NameFontPixels--;
-                text = Measure(style, NameFontPixels, ShownName);
+                text = Measure(style, NameFontPixels, shown);
             }
 
-            for (int length = Name.Length - 1; length > 0 && text.x > room; length--)
+            return text;
+        }
+
+        // Cuts the name shorter, from the length given down to one letter, until it fits.
+        private Vector2 CutToFit(GUIStyle style, Vector2 text, int longest, float room)
+        {
+            for (int length = longest; length > 0 && text.x > room; length--)
             {
                 // Never between the two halves of one character.
                 if (!char.IsHighSurrogate(Name[length - 1]))
                 {
-                    ShownName = Name.Substring(0, length).TrimEnd() + Ellipsis;
+                    ShownName = Cut(length);
                     text = Measure(style, NameFontPixels, ShownName);
                 }
             }
 
             return text;
+        }
+
+        private string Cut(int length)
+        {
+            return Name.Substring(0, length).TrimEnd() + Ellipsis;
         }
 
         // Icon or short label, level, flames: on one line, shrunk down to the smallest size to fit.

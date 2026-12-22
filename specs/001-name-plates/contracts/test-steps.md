@@ -117,9 +117,13 @@ and `a finished {string} is put at (x, z)` with `Wall` makes the facing wall of 
 - `the inspect text of sign {string} says {string}`,
   `the tooltip of sign {string} shows the full name of {string}`
 - `sign {string} is drawn with the texture {string}`
-- `sign {string} draws the name cut with an ellipsis`, `... draws the name uncut`: wait some frames,
-  then read `DrawnContents`. Both fail when the sign has nothing drawn (`DrawnContents` null or empty,
-  or no name in it)
+- `sign {string} draws the name uncut`: wait some frames, then read `DrawnContents`. Fails when the
+  sign has nothing drawn (`DrawnContents` null or empty, or no name in it)
+- `sign {string} draws the name {string}`: wait some frames; freshness as above. `DrawnContents.Name`
+  equals the text exactly
+- `sign {string} draws fewer than {int} letters of the name before the ellipsis`: the same, but the
+  drawn name ends in "…" and the part before it is a start of the colonist's short name, at least one
+  character long and shorter than the number given
 
 **Damage and pawns**
 

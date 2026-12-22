@@ -382,16 +382,33 @@ namespace ColonistNamePlates.Steps
             });
         }
 
-        [Then("sign {string} draws the name cut with an ellipsis")]
-        public async Task DrawsCut(PickleContext ctx, string letter)
+        [Then("sign {string} draws the name {string}")]
+        public async Task DrawsName(PickleContext ctx, string letter, string name)
         {
+            await OnMain(() => PictureWatch.Install(ctx));
             await ctx.WaitFrames(5);
             await OnMain(() =>
             {
-                CompNameSign sign = Sign(ctx, letter);
-                string drawn = DrawnName(ctx, sign, letter);
-                ctx.Assert(drawn != sign.Contents.Name && drawn.EndsWith("…", StringComparison.Ordinal),
-                    $"sign \"{letter}\" draws \"{drawn}\" for \"{sign.Contents.Name}\"");
+                string drawn = FreshDrawing(ctx, letter).Name;
+                ctx.Assert(drawn == name, $"sign \"{letter}\" draws \"{drawn}\", not \"{name}\"");
+            });
+        }
+
+        [Then("sign {string} draws fewer than {int} letters of the name before the ellipsis")]
+        public async Task DrawsShorterCut(PickleContext ctx, string letter, int letters)
+        {
+            await OnMain(() => PictureWatch.Install(ctx));
+            await ctx.WaitFrames(5);
+            await OnMain(() =>
+            {
+                string name = Sign(ctx, letter).Contents.Name;
+                string drawn = FreshDrawing(ctx, letter).Name;
+                string start = drawn.EndsWith("…", StringComparison.Ordinal)
+                    ? drawn.Substring(0, drawn.Length - 1)
+                    : null;
+                ctx.Assert(start != null && start.Length >= 1 && start.Length < letters
+                        && name.StartsWith(start, StringComparison.Ordinal),
+                    $"sign \"{letter}\" draws \"{drawn}\" for \"{name}\"");
             });
         }
 

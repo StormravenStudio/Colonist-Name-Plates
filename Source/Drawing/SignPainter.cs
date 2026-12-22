@@ -75,7 +75,7 @@ namespace ColonistNamePlates
 
             // Where this one goes depends on the signs above and below it, so all are placed.
             sign.parent.Map.GetComponent<MapComponent_NameSigns>().PlaceContents(style, pixelsPerTile);
-            contents.Layout(style, pixelsPerTile, board.size, maxWidthTiles);
+            contents.Layout(style, pixelsPerTile, board.size, maxWidthTiles, sign.ShortensLongNames);
 
             Vector2 center = (low + high) / 2f;
             // Screen y grows downwards.

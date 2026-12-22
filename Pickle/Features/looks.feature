@@ -134,7 +134,9 @@ Feature: Colonist Name Plates - look states
     And I move the camera to (125, 90)
     And I set the camera size to 11
     And the game runs for 5 ticks
-    Then I take a screenshot "up-down-long-names-11"
+    Then sign "A" draws the name "Maxi…"
+    And sign "B" draws the name "Maxi…"
+    And I take a screenshot "up-down-long-names-11"
     When I set the camera size to 24
     And the game runs for 5 ticks
     Then I take a screenshot "up-down-long-names-24"
@@ -625,10 +627,36 @@ Feature: Colonist Name Plates - look states
     And I move the camera to (100, 107)
     And I set the camera size to 11
     And the game runs for 5 ticks
-    Then I take a screenshot "long-names-11"
+    Then sign "A" draws the name "Maxi…"
+    And sign "B" draws the name "Bart…"
+    And I take a screenshot "long-names-11"
     When I set the camera size to 24
     And the game runs for 5 ticks
     Then I take a screenshot "long-names-24"
+
+  # A and B are neighbours, so at camera size 24 they are cut further than 4 letters. C has room and
+  # a name written whole with a smaller font.
+  @looks @master-save
+  Scenario: Look - cut names on neighbouring wall signs, beside a name written whole
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana"
+    And the colonist "Bram" is renamed with the nickname "Bartholomew"
+    And the colonist "Cleo" is renamed with the nickname "Sparks"
+    And a name sign "A" hangs on the wall north of (99, 109)
+    And a name sign "B" hangs on the wall north of (100, 109)
+    And a name sign "C" hangs on the wall north of (103, 109)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I assign "Cleo" to sign "C"
+    And I move the camera to (101, 110)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then sign "A" draws the name "Maxi…"
+    And sign "B" draws the name "Bart…"
+    And sign "C" draws the name "Sparks"
+    And I take a screenshot "wall-cut-neighbours-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-cut-neighbours-24"
 
   @looks @master-save
   Scenario: Look - three signs and three markings on adjacent tiles

@@ -152,6 +152,10 @@ namespace ColonistNamePlates
             ? SignConstants.MarkingMaxWidthTiles
             : SignConstants.WallSignMaxWidthTiles;
 
+        /// <summary>A wall sign cuts a name too long for its board to a few letters; a marking
+        /// widens instead.</summary>
+        internal bool ShortensLongNames => parent is Building_NameSign;
+
         private Func<string> tipGetter;
 
         /// <summary><see cref="TipText"/> for the game to ask for only when it shows the
