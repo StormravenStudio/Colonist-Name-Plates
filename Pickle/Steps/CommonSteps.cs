@@ -129,7 +129,17 @@ namespace ColonistNamePlates.Steps
         // ====================================================================================
 
         [When("I save and reload the game", TimeoutSeconds = 300)]
-        public async Task SaveAndReload(PickleContext ctx)
+        public Task SaveAndReload(PickleContext ctx)
+        {
+            return SaveAndReload(ctx, null, null);
+        }
+
+        /// <summary>Saves the game under a scenario name, optionally changes the file, and loads it
+        /// back.</summary>
+        /// <param name="edit">Changes the written save before it is loaded, or null. Runs off the main
+        /// thread, so it must not touch the game.</param>
+        /// <param name="expected">Picks out log lines the change itself is bound to cause, or null.</param>
+        internal static async Task SaveAndReload(PickleContext ctx, Action<string> edit, Func<LogLine, bool> expected)
         {
             MasterSave.Env env = await OnMain(() => MasterSave.Locate(ctx));
             string saveName = MasterMap.ScenarioSavePrefix + "reload-" + Guid.NewGuid().ToString("N");
@@ -150,6 +160,7 @@ namespace ColonistNamePlates.Steps
                     await OnMain(() => GameDataSaveLoader.SaveGame(saveName));
                     bool saved = await PollUntil(ctx, () => File.Exists(path) && !LongEventHandler.AnyEventNowOrWaiting, MasterSave.SaveTimeoutSeconds);
                     ctx.Require(saved, $"the game did not write the scenario's save {path}");
+                    edit?.Invoke(path);
                     problem = await MasterSave.LoadSave(ctx, saveName);
                 }
                 finally
@@ -158,6 +169,11 @@ namespace ColonistNamePlates.Steps
                 }
 
                 ctx.Require(problem == null, $"loading the scenario's save back failed: {problem}");
+                if (expected != null)
+                {
+                    logged.RemoveAll(line => expected(line));
+                }
+
                 List<string> failing = await OnMain(() => LogRule.Check(ctx, "save-and-reload", logged));
                 ctx.Assert(failing.Count == 0, "saving and reloading logged errors or warnings:\n" + string.Join("\n", failing.Take(20)));
             }

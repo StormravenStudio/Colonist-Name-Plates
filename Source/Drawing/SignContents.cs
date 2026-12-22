@@ -24,6 +24,9 @@ namespace ColonistNamePlates
 
         /// <summary>0, 1 or 2.</summary>
         public int Flames;
+
+        /// <summary>Painted grey, for a colonist who is away.</summary>
+        public bool Grey;
     }
 
     /// <summary>

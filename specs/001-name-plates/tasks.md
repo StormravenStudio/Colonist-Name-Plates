@@ -83,12 +83,12 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 4.
 
-- [ ] T033 [P] [US4] Steps for caravans, a second map, death, banishing, kidnapping, prison and edited saves in `Pickle/Steps/WhereaboutsSteps.cs`
-- [ ] T034 [P] [US4] Create `Source/Signs/ColonistWhereabouts.cs` with the checks of R4 in that order; implements `Sign.State` as defined in data-model.md
-- [ ] T035 [US4] Add the state checks to the 30-tick refresh, and in real time while paused, in `Source/Map/MapComponent_NameSigns.cs`; implements `Sign.Suspected gone` as defined in data-model.md
-- [ ] T036 [US4] Draw everything grey in `Source/Drawing/SignPainter.cs`; grey click and away note in `Source/Map/SignClicks.cs`
-- [ ] T037 [US4] Make loading in `Source/Signs/CompNameSign.cs` tolerate a missing colonist or an unknown skill without errors
-- [ ] T038 [US4] `away-and-gone.feature` passes
+- [x] T033 [P] [US4] Steps for caravans, a second map, death, banishing, kidnapping, prison and edited saves in `Pickle/Steps/WhereaboutsSteps.cs`
+- [x] T034 [P] [US4] Create `Source/Signs/ColonistWhereabouts.cs` with the checks of R4 in that order; implements `Sign.State` as defined in data-model.md
+- [x] T035 [US4] Add the state checks to the 30-tick refresh, and in real time while paused, in `Source/Map/MapComponent_NameSigns.cs`; implements `Sign.Suspected gone` as defined in data-model.md
+- [x] T036 [US4] Draw everything grey in `Source/Drawing/SignPainter.cs`; grey click and away note in `Source/Map/SignClicks.cs`
+- [x] T037 [US4] Make loading in `Source/Signs/CompNameSign.cs` tolerate a missing colonist or an unknown skill without errors
+- [x] T038 [US4] `away-and-gone.feature` passes
 
 ## Phase 7: User Story 5, several signs (P3)
 

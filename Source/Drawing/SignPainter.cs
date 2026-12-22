@@ -56,6 +56,14 @@ namespace ColonistNamePlates
                 GUI.DrawTexture(rect, TexUI.GrayTextBG);
             }
 
+            // Away: the backing stays, everything written or drawn on it dims.
+            bool grey = sign.State == SignState.Grey;
+            if (grey)
+            {
+                float shade = SignConstants.AwayGrey;
+                GUI.color = new Color(GUI.color.r * shade, GUI.color.g * shade, GUI.color.b * shade, GUI.color.a);
+            }
+
             // The name, and under it the skill, as one block in the middle.
             float top = Mathf.Round(rect.y + (rect.height - contents.NameHeight - contents.SkillRow.y) / 2f);
             style.fontSize = contents.NameFontPixels;
@@ -63,7 +71,7 @@ namespace ColonistNamePlates
 
             if (contents.Skill != null)
             {
-                PaintSkill(contents, center.x, top + contents.NameHeight);
+                PaintSkill(contents, center.x, top + contents.NameHeight, grey);
             }
 
             GUI.color = before;
@@ -75,9 +83,10 @@ namespace ColonistNamePlates
             drawn.ShortLabel = contents.ShortLabel;
             drawn.Level = contents.Level;
             drawn.Flames = contents.Flames;
+            drawn.Grey = grey;
         }
 
-        private static void PaintSkill(SignContents contents, float centerX, float top)
+        private static void PaintSkill(SignContents contents, float centerX, float top, bool grey)
         {
             float height = contents.SkillRow.y;
             float iconSize = contents.IconPixels;
@@ -102,8 +111,9 @@ namespace ColonistNamePlates
 
             if (contents.Flames > 0)
             {
-                GUI.DrawTexture(new Rect(x, iconTop, iconSize, iconSize), SkillIcons.Flames(contents.Flames),
-                    ScaleMode.ScaleToFit);
+                // The flames have colours of their own, which a tint alone would only darken.
+                GenUI.DrawTextureWithMaterial(new Rect(x, iconTop, iconSize, iconSize),
+                    SkillIcons.Flames(contents.Flames), grey ? TexUI.GrayscaleGUI : null);
             }
         }
     }

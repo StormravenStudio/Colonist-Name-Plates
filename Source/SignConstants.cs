@@ -22,6 +22,9 @@ namespace ColonistNamePlates
         /// <summary>Screen pixels between the icon, the level and the flames.</summary>
         public const float SkillRowGapPixels = 1f;
 
+        /// <summary>Brightness of everything on a grey sign.</summary>
+        public const float AwayGrey = 0.55f;
+
         /// <summary>Opacity of a marking's contents while a pawn stands on it (research R7).</summary>
         public const float PawnFadeAlpha = 0.3f;
 

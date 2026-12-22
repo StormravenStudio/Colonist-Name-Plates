@@ -38,10 +38,13 @@ namespace ColonistNamePlates
                 return false;
             }
 
+            // The sign may be up to half a second behind.
+            sign.Check(false);
+
             Selector selector = Find.Selector;
             Thing target = sign.parent;
             Pawn colonist = sign.Colonist;
-            if (colonist != null && colonist.MapHeld == map)
+            if (sign.State == SignState.Normal)
             {
                 // The pawn, or the casket or carrier holding them.
                 Thing holder = colonist.SpawnedParentOrMe;
@@ -59,6 +62,12 @@ namespace ColonistNamePlates
             if (!selector.IsSelected(target))
             {
                 selector.Select(target);
+            }
+
+            if (sign.State == SignState.Grey)
+            {
+                // No target, so clicking the note takes the camera nowhere.
+                Messages.Message("CNP_Away".Translate(colonist.LabelShort), MessageTypeDefOf.SilentInput, false);
             }
 
             return true;

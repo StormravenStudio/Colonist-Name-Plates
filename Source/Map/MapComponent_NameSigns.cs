@@ -12,6 +12,7 @@ namespace ColonistNamePlates
     {
         private readonly List<CompNameSign> signs = new List<CompNameSign>();
         private readonly List<IntVec3> outlineCells = new List<IntVec3>();
+        private float nextPausedRefresh;
 
         public MapComponent_NameSigns(Map map) : base(map)
         {
@@ -87,6 +88,12 @@ namespace ColonistNamePlates
             map.events.BuildingSpawned += OnBuildingSpawned;
             map.events.TerrainChanged -= OnTerrainChanged;
             map.events.TerrainChanged += OnTerrainChanged;
+
+            // A sign that spawned before its colonist did while loading has them as away.
+            for (int i = 0; i < signs.Count; i++)
+            {
+                signs[i].RefreshContents();
+            }
         }
 
         // A finished building takes the place of every marking it touches, and of any marking
@@ -142,10 +149,27 @@ namespace ColonistNamePlates
             }
         }
 
-        // While something is being placed, the outlines are drawn again above its ghost.
         public override void MapComponentUpdate()
         {
-            if (signs.Count == 0 || Find.CurrentMap != map || WorldRendererUtility.WorldSelected
+            if (signs.Count == 0 || Find.CurrentMap != map)
+            {
+                return;
+            }
+
+            // No ticks pass while paused, so a rename would wait for the game to run.
+            if (Find.TickManager.Paused && Time.realtimeSinceStartup >= nextPausedRefresh)
+            {
+                nextPausedRefresh = Time.realtimeSinceStartup + SignConstants.PausedRefreshSeconds;
+                RefreshNow();
+            }
+
+            DrawPlacingOutlines();
+        }
+
+        // While something is being placed, the outlines are drawn again above its ghost.
+        private void DrawPlacingOutlines()
+        {
+            if (WorldRendererUtility.WorldSelected
                 || !(Find.DesignatorManager.SelectedDesignator is Designator_Place))
             {
                 return;
@@ -195,12 +219,13 @@ namespace ColonistNamePlates
             }
         }
 
-        /// <summary>Reads every sign's colonist again without waiting for the next check.</summary>
+        /// <summary>The state check: reads every sign's colonist again, here, away or gone, without
+        /// waiting for the next one.</summary>
         public void RefreshNow()
         {
             for (int i = 0; i < signs.Count; i++)
             {
-                signs[i].RefreshContents();
+                signs[i].Check(true);
             }
         }
     }

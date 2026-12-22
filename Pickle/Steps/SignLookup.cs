@@ -18,6 +18,11 @@ namespace ColonistNamePlates.Steps
         {
             public readonly Dictionary<string, int> Signs = new Dictionary<string, int>();
             public readonly Dictionary<string, Pawn> Pawns = new Dictionary<string, Pawn>();
+
+            // Pawns found by their own name, kept so they can still be named once dead or lost.
+            // Loading a save makes new pawns, so they are only good for the game they came from.
+            public readonly Dictionary<string, Pawn> Found = new Dictionary<string, Pawn>();
+            public Game FoundIn;
         }
 
         private static readonly ConditionalWeakTable<PickleContext, Names> States = new ConditionalWeakTable<PickleContext, Names>();
@@ -45,10 +50,21 @@ namespace ColonistNamePlates.Steps
         /// <summary>By the name the scenario first gave them: a rename keeps the first name.</summary>
         public static Pawn Pawn(PickleContext ctx, string name)
         {
-            if (!States.GetOrCreateValue(ctx).Pawns.TryGetValue(name, out Pawn pawn))
+            Names names = States.GetOrCreateValue(ctx);
+            if (names.FoundIn != Current.Game)
+            {
+                names.Found.Clear();
+                names.FoundIn = Current.Game;
+            }
+
+            if (!names.Pawns.TryGetValue(name, out Pawn pawn) && !names.Found.TryGetValue(name, out pawn))
             {
                 pawn = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction
                     .FirstOrDefault(p => (p.Name is NameTriple triple ? triple.First : p.LabelShort) == name);
+                if (pawn != null)
+                {
+                    names.Found[name] = pawn;
+                }
             }
 
             ctx.Require(pawn != null, $"there is no pawn \"{name}\"");
