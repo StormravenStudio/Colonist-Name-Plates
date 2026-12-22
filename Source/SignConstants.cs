@@ -1,0 +1,29 @@
+namespace ColonistNamePlates
+{
+    /// <summary>Every tunable value that isn't in a def.</summary>
+    public static class SignConstants
+    {
+        /// <summary>Ticks between state checks: half a second at normal speed, so two checks fit
+        /// the one second allowed (research R4).</summary>
+        public const int StateCheckIntervalTicks = 30;
+
+        /// <summary>Real seconds between refreshes of the current map while paused.</summary>
+        public const float PausedRefreshSeconds = 0.5f;
+
+        /// <summary>Text scales with zoom but never goes below this size (research R8).</summary>
+        public const int SmallestFontPixels = 10;
+
+        /// <summary>Opacity of a marking's contents while a pawn stands on it (research R7).</summary>
+        public const float PawnFadeAlpha = 0.3f;
+
+        /// <summary>Widest a wall sign's contents may grow, in tiles (research R8).</summary>
+        public const float WallSignMaxWidthTiles = 2f;
+
+        /// <summary>Widest a marking's contents may grow, in tiles (research R8).</summary>
+        public const float MarkingMaxWidthTiles = 3f;
+
+        /// <summary>How much of the gap to the nearest sign in the same row one sign's contents may
+        /// use, so neighbours never overlap (research R8).</summary>
+        public const float NeighbourGapShare = 0.5f;
+    }
+}

@@ -14,11 +14,11 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 ## Phase 1: Setup
 
-- [ ] T002 Create `Source/ColonistNamePlates.csproj` as in plan.md: net10.0, output to `Assemblies/`, Krafs reference, Harmony compile-time only, copy to the `Mods` folder without `Pickle/Steps`. Add `Pickle/Fixtures/`, `Assemblies/*.pdb`, `Assemblies/*.deps.json` and the same two under `Pickle/Assemblies/` to `.gitignore`
-- [ ] T003 [P] Create `Source/Startup.cs` (entry point, no patches) and `Source/SignConstants.cs` (30-tick check, 0.5 s paused refresh, 10 px smallest font, 30% fade, width limits from R8)
-- [ ] T004 [P] Check there is a texture at every path in contracts/defs-and-text.md under `Textures/ColonistNamePlates/`. The first round of art is already there, uncommitted: build with it, but leave it out of every commit until the customer approves it (T044)
-- [ ] T005 [P] Create `Languages/English/Keyed/ColonistNamePlates.xml` with every key in contracts/defs-and-text.md
-- [ ] T006 Create `Pickle/Steps/ColonistNamePlates.Steps.csproj` and `Pickle/Steps/CommonSteps.cs`: build and load a small test save with floor, walls both ways, wood and several colonists (R12), plus the save-and-reload and tick steps. The map is described at the top of `wall-sign.feature`; the steps are in contracts/test-steps.md
+- [x] T002 Create `Source/ColonistNamePlates.csproj` as in plan.md: net10.0, output to `Assemblies/`, Krafs reference, Harmony compile-time only, copy to the `Mods` folder without `Pickle/Steps`. Add `Pickle/Fixtures/`, `Assemblies/*.pdb`, `Assemblies/*.deps.json` and the same two under `Pickle/Assemblies/` to `.gitignore`
+- [x] T003 [P] Create `Source/Startup.cs` (entry point, no patches) and `Source/SignConstants.cs` (30-tick check, 0.5 s paused refresh, 10 px smallest font, 30% fade, width limits from R8)
+- [x] T004 [P] Check there is a texture at every path in contracts/defs-and-text.md under `Textures/ColonistNamePlates/`. The first round of art is already there, uncommitted: build with it, but leave it out of every commit until the customer approves it (T044)
+- [x] T005 [P] Create `Languages/English/Keyed/ColonistNamePlates.xml` with every key in contracts/defs-and-text.md
+- [x] T006 Create `Pickle/Steps/ColonistNamePlates.Steps.csproj` and `Pickle/Steps/CommonSteps.cs`: build and load a small test save with floor, walls both ways, wood and several colonists (R12), plus the save-and-reload and tick steps. The map is described at the top of `wall-sign.feature`; the steps are in contracts/test-steps.md
 
 ## Phase 2: Foundation and risks
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <CNP_Assign>Assign colonist</CNP_Assign>
+  <CNP_AssignDesc>Choose whose name this sign shows.</CNP_AssignDesc>
+  <CNP_Unassign>Unassign</CNP_Unassign>
+  <CNP_UnassignDesc>Leave this sign blank.</CNP_UnassignDesc>
+
+  <CNP_Skill>Skill: {0}</CNP_Skill>
+  <CNP_SkillDesc>Choose a skill to show, or none.</CNP_SkillDesc>
+  <CNP_NoSkill>No skill</CNP_NoSkill>
+
+  <CNP_Delete>Delete marking</CNP_Delete>
+  <CNP_DeleteDesc>Remove this marking now. No work needed. The wood is not returned.</CNP_DeleteDesc>
+
+  <CNP_Away>{0} is away.</CNP_Away>
+
+  <CNP_TipName>{0}</CNP_TipName>
+  <CNP_TipNameSkill>{0}, {1}</CNP_TipNameSkill>
+
+  <CNP_InspectBlank>Nobody assigned</CNP_InspectBlank>
+  <CNP_InspectAssigned>Assigned to {0}</CNP_InspectAssigned>
+  <CNP_InspectAway>Assigned to {0} (away)</CNP_InspectAway>
+
+  <CNP_TileTaken>There is already a building here.</CNP_TileTaken>
+
+</LanguageData>
