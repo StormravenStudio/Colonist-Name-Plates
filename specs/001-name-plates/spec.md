@@ -36,10 +36,10 @@ Answered by the customer:
 - Q: How does the player reach a sign that already has a colonist, to change or remove it? → A: The first click selects the colonist; clicking the same sign again selects the sign itself. A quick double-click still just selects the colonist.
 - Q: How big is the floor marking? → A: Two tiles wide and one tile high.
 
-Scenario review by the customer: she named nothing missing or wrong, and confirmed these choices:
+Scenario review by the customer: nothing was named as missing or wrong, and these choices were confirmed:
 
 - Q: What do the signs cost? → A: 5 wood for the wall sign, 2 wood for the floor marking.
-- Q: Does a sign that goes blank remember its skill? → A: Yes. She asked whether this affects performance; it shouldn't, and SC-006 sets the performance goal for signs overall.
+- Q: Does a sign that goes blank remember its skill? → A: Yes. They asked whether this affects performance; it shouldn't, and SC-006 sets the performance goal for signs overall.
 - Q: Is the wood returned when a floor marking is deleted or built over? → A: No.
 - Q: Are crops sown on the tiles a floor marking covers? → A: No.
 - Q: What does clicking someone who is standing on a floor marking do? → A: It selects them, not the marking's colonist.
@@ -255,7 +255,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 - **SC-001**: With 30 or more colonists, the player can select the one they want from a sign in view with one click.
 - **SC-002**: A player with wood can have a working, assigned sign on the first day of a new colony.
 - **SC-003**: In every tested case of a colonist leaving, returning, dying or being lost, their signs show the right state (normal, grey or blank) within one second of game time at normal speed.
-- **SC-004**: At the game's normal zoom, the customer can read the name, icon and level on both versions, on both wall directions and on every floor she tries.
+- **SC-004**: At the game's normal zoom, the customer can read the name, icon and level on both versions, on both wall directions and on every floor they try.
 - **SC-005**: Replacing a floor marking with a workbench takes no more clicks than placing the bench on empty floor.
 - **SC-006**: A colony with 100 signs in view plays with no noticeable slowdown compared with the same colony without them.
 - **SC-007**: The game loads with the mod, and a save with signs loads again, with no errors in the log.
