@@ -96,9 +96,9 @@ unfinished needed). [Story] = the user story in spec.md. "R1" and so on are deci
 
 **Independent test**: spec.md, User Story 5.
 
-- [ ] T039 [P] [US5] Steps for rows of signs and overlap checks in `Pickle/Steps/SeveralSignsSteps.cs`
-- [ ] T040 [US5] Limit the width by the nearest sign in the row in `Source/Drawing/SignContents.cs`, measured between board centres so back-to-back signs count, updated when signs come and go (R8)
-- [ ] T041 [US5] `several-signs.feature` passes
+- [x] T039 [P] [US5] Steps for rows of signs and overlap checks in `Pickle/Steps/SeveralSignsSteps.cs`
+- [x] T040 [US5] Limit the width by the nearest sign in the row in `Source/Drawing/SignContents.cs`, measured between board centres so back-to-back signs count, updated when signs come and go (R8)
+- [x] T041 [US5] `several-signs.feature` passes
 
 ## Phase 8: Finish
 

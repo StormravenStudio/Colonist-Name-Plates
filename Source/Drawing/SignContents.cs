@@ -30,8 +30,8 @@ namespace ColonistNamePlates
     }
 
     /// <summary>
-    /// A sign's cached values and layout. The layout is measured again only when a value or the zoom
-    /// step changes (research R10).
+    /// A sign's cached values and layout. The layout is measured again only when a value, the zoom
+    /// step or the room beside the sign changes (research R10).
     /// </summary>
     public class SignContents
     {
@@ -46,6 +46,17 @@ namespace ColonistNamePlates
         private int layoutStep = -1;
         private float layoutMaxWidth;
         private int level;
+
+        // The line of the skill's block being filled during a layout.
+        private float lineWidth;
+        private float lineTop;
+        private float lineHeight;
+        private float widestLine;
+        private int lineStart;
+
+        // Left edge, top and width of the icon or short label, the level and the flames, from the
+        // middle of the skill's block and its top.
+        private readonly Rect[] items = new Rect[3];
 
         /// <summary>The colonist's short name, or null for a blank sign.</summary>
         public string Name { get; private set; }
@@ -65,31 +76,56 @@ namespace ColonistNamePlates
         /// <summary>The colonist's passion for the skill: 0, 1 or 2.</summary>
         public int Flames { get; private set; }
 
+        /// <summary>The widest these contents may be, in tiles, because of the signs beside them.
+        /// Kept up to date by the map's register.</summary>
+        public float RoomTiles { get; set; } = float.PositiveInfinity;
+
         /// <summary>The name as it fits at the zoom step last laid out: whole, or cut with "…".</summary>
         public string ShownName { get; private set; }
+
+        /// <summary>The short label as it fits, or null.</summary>
+        public string ShownShortLabel { get; private set; }
 
         public int NameFontPixels { get; private set; }
 
         /// <summary>Font of the level and the short label.</summary>
         public int SkillFontPixels { get; private set; }
 
-        /// <summary>Side of the skill icon and the flames, in screen pixels.</summary>
-        public float IconPixels { get; private set; }
-
         public float NameHeight { get; private set; }
 
-        public float ShortLabelWidth { get; private set; }
+        /// <summary>Where the icon or short label goes in the skill's block.</summary>
+        public Rect SymbolRect => items[0];
 
-        public float LevelWidth { get; private set; }
+        public Rect LevelRect => items[1];
 
-        /// <summary>Size of the skill's row; zero without a skill.</summary>
-        public Vector2 SkillRow { get; private set; }
+        public Rect FlamesRect => items[2];
+
+        /// <summary>Size of the skill's block, one line or more; zero without a skill.</summary>
+        public Vector2 SkillBlock { get; private set; }
 
         /// <summary>Size of the contents in screen pixels, at the zoom step last laid out.</summary>
         public Vector2 Size { get; private set; }
 
         /// <summary>True when the contents are bigger than the board and need their own backing.</summary>
         public bool PastBoard { get; private set; }
+
+        /// <summary>The widest a sign's contents may be, in tiles, so as not to run into another
+        /// sign's: each may use half the gap to the other on that side (research R8). Infinite when
+        /// the other sign isn't beside it in the same row.</summary>
+        /// <param name="board">The sign's board on the map.</param>
+        /// <param name="other">The other sign's board.</param>
+        public static float RoomBetween(Rect board, Rect other)
+        {
+            float gap = Mathf.Abs(board.center.x - other.center.x);
+            if (gap < SignConstants.SidewaysTiles
+                || Mathf.Abs(board.center.y - other.center.y) >= SignConstants.SameRowTiles)
+            {
+                return float.PositiveInfinity;
+            }
+
+            // Centred contents reach the same distance to both sides.
+            return gap * SignConstants.NeighbourGapShare * 2f;
+        }
 
         /// <param name="colonist">The sign's colonist, or null.</param>
         /// <param name="chosen">The sign's chosen skill, or null.</param>
@@ -135,27 +171,34 @@ namespace ColonistNamePlates
         /// <param name="maxWidthTiles">How far the contents may grow past the board.</param>
         public void Layout(GUIStyle style, int pixelsPerTile, Vector2 board, float maxWidthTiles)
         {
-            if (pixelsPerTile == layoutStep && maxWidthTiles == layoutMaxWidth)
+            float maxWidth = maxWidthTiles * pixelsPerTile;
+            if (RoomTiles < float.PositiveInfinity)
+            {
+                // The true size of a tile may be half a pixel under the zoom step, and each edge is
+                // rounded to a whole pixel, so stay that much inside the share.
+                float share = Mathf.Floor(RoomTiles * (pixelsPerTile - 0.5f)) - 1f;
+                maxWidth = Mathf.Max(0f, Mathf.Min(maxWidth, share));
+            }
+
+            if (pixelsPerTile == layoutStep && maxWidth == layoutMaxWidth)
             {
                 return;
             }
 
             layoutStep = pixelsPerTile;
-            layoutMaxWidth = maxWidthTiles;
+            layoutMaxWidth = maxWidth;
 
             float boardWidth = board.x * pixelsPerTile;
             float boardHeight = board.y * pixelsPerTile;
-            float maxWidth = maxWidthTiles * pixelsPerTile;
-            float room = maxWidth - SidePadding * 2f;
-            Vector2 text = FitName(style, pixelsPerTile, room);
+            Vector2 text = FitName(style, pixelsPerTile, maxWidth - SidePadding * 2f);
             NameHeight = text.y;
-            SkillRow = Skill == null ? Vector2.zero : FitSkillRow(style, pixelsPerTile, room);
+            SkillBlock = Skill == null ? Vector2.zero : FitSkill(style, pixelsPerTile, maxWidth);
 
-            float wanted = Mathf.Max(text.x, SkillRow.x) + SidePadding * 2f;
-            float height = text.y + SkillRow.y;
+            float wanted = Mathf.Max(text.x, SkillBlock.x) + SidePadding * 2f;
+            float height = text.y + SkillBlock.y;
             PastBoard = wanted > boardWidth || (Skill != null && height > boardHeight);
-            // The skill's row is never cut, so it may be a pixel or two wider than the limit.
-            float width = PastBoard ? Mathf.Max(Mathf.Min(wanted, maxWidth), SkillRow.x, boardWidth) : boardWidth;
+            // A board wider than the room beside it doesn't widen the contents.
+            float width = Mathf.Min(PastBoard ? Mathf.Max(wanted, boardWidth) : boardWidth, maxWidth);
             Size = new Vector2(width, PastBoard ? height : Mathf.Max(height, boardHeight));
         }
 
@@ -209,35 +252,90 @@ namespace ColonistNamePlates
             return text;
         }
 
-        // Icon or short label, level, flames. Shrinks down to the smallest size to fit.
-        private Vector2 FitSkillRow(GUIStyle style, int pixelsPerTile, float room)
+        // Icon or short label, level, flames: on one line, shrunk down to the smallest size to fit.
+        // Where even that is too wide, as between close neighbours, they go on further lines.
+        private Vector2 FitSkill(GUIStyle style, int pixelsPerTile, float room)
         {
+            float gap = SignConstants.SkillRowGapPixels;
+            float icon;
+            float symbol;
+            Vector2 levelText;
+
             SkillFontPixels = BaseFontPixels(pixelsPerTile);
-            Vector2 row = MeasureSkillRow(style);
-            while (row.x > room && SkillFontPixels > SignConstants.SmallestFontPixels)
+            while (true)
             {
+                icon = Mathf.Round(SkillFontPixels * SignConstants.SkillIconScale);
+                symbol = ShortLabel == null ? icon : Measure(style, SkillFontPixels, ShortLabel).x;
+                levelText = Measure(style, SkillFontPixels, Level);
+                float oneLine = symbol + gap + levelText.x + (Flames > 0 ? gap + icon : 0f);
+                if (oneLine <= room || SkillFontPixels <= SignConstants.SmallestFontPixels)
+                {
+                    break;
+                }
+
                 SkillFontPixels--;
-                row = MeasureSkillRow(style);
             }
 
-            return row;
-        }
+            // Only in the narrowest places: a picture shrinks and a short label is cut.
+            float picture = Mathf.Min(icon, Mathf.Floor(room));
+            ShownShortLabel = ShortLabel;
+            if (ShortLabel == null)
+            {
+                symbol = picture;
+            }
+            else
+            {
+                for (int length = ShortLabel.Length - 1; length > 0 && symbol > room; length--)
+                {
+                    ShownShortLabel = ShortLabel.Substring(0, length);
+                    symbol = Measure(style, SkillFontPixels, ShownShortLabel).x;
+                }
 
-        private Vector2 MeasureSkillRow(GUIStyle style)
-        {
-            IconPixels = Mathf.Round(SkillFontPixels * SignConstants.SkillIconScale);
-            ShortLabelWidth = ShortLabel == null ? 0f : Measure(style, SkillFontPixels, ShortLabel).x;
-            Vector2 levelText = Measure(style, SkillFontPixels, Level);
-            LevelWidth = levelText.x;
+                symbol = Mathf.Min(symbol, room);
+            }
 
-            float width = (ShortLabel == null ? IconPixels : ShortLabelWidth)
-                + SignConstants.SkillRowGapPixels + LevelWidth;
+            float height = Mathf.Max(icon, levelText.y);
+            lineWidth = lineTop = widestLine = 0f;
+            lineHeight = height;
+            lineStart = 0;
+            Place(0, symbol, room);
+            Place(1, Mathf.Min(levelText.x, room), room);
             if (Flames > 0)
             {
-                width += SignConstants.SkillRowGapPixels + IconPixels;
+                Place(2, picture, room);
             }
 
-            return new Vector2(width, Mathf.Max(IconPixels, levelText.y));
+            int count = Flames > 0 ? 3 : 2;
+            CentreLine(count);
+            return new Vector2(widestLine, lineTop + height);
+        }
+
+        // Puts one item after the last, or at the start of a new line when there is no room.
+        private void Place(int index, float width, float room)
+        {
+            float x = lineWidth > 0f ? lineWidth + SignConstants.SkillRowGapPixels : 0f;
+            if (index > lineStart && x + width > room)
+            {
+                CentreLine(index);
+                lineTop += lineHeight;
+                x = 0f;
+            }
+
+            items[index] = new Rect(x, lineTop, width, lineHeight);
+            lineWidth = x + width;
+        }
+
+        // Centres the finished line, the items from lineStart up to end.
+        private void CentreLine(int end)
+        {
+            for (int i = lineStart; i < end; i++)
+            {
+                items[i].x -= lineWidth / 2f;
+            }
+
+            widestLine = Mathf.Max(widestLine, lineWidth);
+            lineStart = end;
+            lineWidth = 0f;
         }
 
         private static Vector2 Measure(GUIStyle style, int fontPixels, string value)

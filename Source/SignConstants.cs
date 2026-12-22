@@ -37,5 +37,13 @@ namespace ColonistNamePlates
         /// <summary>How much of the gap to the nearest sign in the same row one sign's contents may
         /// use, so neighbours never overlap (research R8).</summary>
         public const float NeighbourGapShare = 0.5f;
+
+        /// <summary>Boards whose centres differ by less than this in height, in tiles, are in the
+        /// same row. It takes in the wall signs' different heights on the wall.</summary>
+        public const float SameRowTiles = 0.75f;
+
+        /// <summary>Boards whose centres are at least this far apart sideways, in tiles, are beside
+        /// each other. Closer ones are above and below, as back to back on a left-right wall.</summary>
+        public const float SidewaysTiles = 0.25f;
     }
 }

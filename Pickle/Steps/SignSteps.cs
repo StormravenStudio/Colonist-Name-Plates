@@ -313,7 +313,7 @@ namespace ColonistNamePlates.Steps
         // Helpers
         // ====================================================================================
 
-        private static string[] Split(string list)
+        internal static string[] Split(string list)
         {
             return list.Split(',').Select(n => n.Trim()).ToArray();
         }

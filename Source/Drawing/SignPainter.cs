@@ -65,7 +65,7 @@ namespace ColonistNamePlates
             }
 
             // The name, and under it the skill, as one block in the middle.
-            float top = Mathf.Round(rect.y + (rect.height - contents.NameHeight - contents.SkillRow.y) / 2f);
+            float top = Mathf.Round(rect.y + (rect.height - contents.NameHeight - contents.SkillBlock.y) / 2f);
             style.fontSize = contents.NameFontPixels;
             GUI.Label(new Rect(rect.x, top, rect.width, contents.NameHeight), contents.ShownName, style);
 
@@ -80,7 +80,7 @@ namespace ColonistNamePlates
             drawn.Rect = rect;
             drawn.Name = contents.ShownName;
             drawn.Icon = contents.Icon;
-            drawn.ShortLabel = contents.ShortLabel;
+            drawn.ShortLabel = contents.Skill == null ? null : contents.ShownShortLabel;
             drawn.Level = contents.Level;
             drawn.Flames = contents.Flames;
             drawn.Grey = grey;
@@ -88,33 +88,38 @@ namespace ColonistNamePlates
 
         private static void PaintSkill(SignContents contents, float centerX, float top, bool grey)
         {
-            float height = contents.SkillRow.y;
-            float iconSize = contents.IconPixels;
-            float iconTop = Mathf.Round(top + (height - iconSize) / 2f);
-            float x = Mathf.Round(centerX - contents.SkillRow.x / 2f);
             style.fontSize = contents.SkillFontPixels;
 
             if (contents.Icon != null)
             {
-                GUI.DrawTexture(new Rect(x, iconTop, iconSize, iconSize), contents.Icon, ScaleMode.ScaleToFit);
-                x += iconSize;
+                GUI.DrawTexture(Square(contents.SymbolRect, centerX, top), contents.Icon, ScaleMode.ScaleToFit);
             }
             else
             {
-                GUI.Label(new Rect(x, top, contents.ShortLabelWidth, height), contents.ShortLabel, style);
-                x += contents.ShortLabelWidth;
+                GUI.Label(At(contents.SymbolRect, centerX, top), contents.ShownShortLabel, style);
             }
 
-            x += SignConstants.SkillRowGapPixels;
-            GUI.Label(new Rect(x, top, contents.LevelWidth, height), contents.Level, style);
-            x += contents.LevelWidth + SignConstants.SkillRowGapPixels;
+            GUI.Label(At(contents.LevelRect, centerX, top), contents.Level, style);
 
             if (contents.Flames > 0)
             {
                 // The flames have colours of their own, which a tint alone would only darken.
-                GenUI.DrawTextureWithMaterial(new Rect(x, iconTop, iconSize, iconSize),
+                GenUI.DrawTextureWithMaterial(Square(contents.FlamesRect, centerX, top),
                     SkillIcons.Flames(contents.Flames), grey ? TexUI.GrayscaleGUI : null);
             }
+        }
+
+        // An item of the skill's block, on the screen.
+        private static Rect At(Rect item, float centerX, float top)
+        {
+            return new Rect(Mathf.Round(centerX + item.x), top + item.y, item.width, item.height);
+        }
+
+        // A picture is as wide as its item and sits in the middle of the line's height.
+        private static Rect Square(Rect item, float centerX, float top)
+        {
+            Rect line = At(item, centerX, top);
+            return new Rect(line.x, Mathf.Round(line.y + (line.height - line.width) / 2f), line.width, line.width);
         }
     }
 }

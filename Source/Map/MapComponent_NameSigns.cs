@@ -13,6 +13,8 @@ namespace ColonistNamePlates
         private readonly List<CompNameSign> signs = new List<CompNameSign>();
         private readonly List<IntVec3> outlineCells = new List<IntVec3>();
         private float nextPausedRefresh;
+        private bool neighboursChanged;
+        private readonly List<Rect> boards = new List<Rect>();
 
         public MapComponent_NameSigns(Map map) : base(map)
         {
@@ -156,6 +158,13 @@ namespace ColonistNamePlates
                 return;
             }
 
+            // Once for however many signs came and went since the last frame, before any is painted.
+            if (neighboursChanged)
+            {
+                neighboursChanged = false;
+                FitNeighbours();
+            }
+
             // No ticks pass while paused, so a rename would wait for the game to run.
             if (Find.TickManager.Paused && Time.realtimeSinceStartup >= nextPausedRefresh)
             {
@@ -203,12 +212,38 @@ namespace ColonistNamePlates
         public void Register(CompNameSign sign)
         {
             signs.Add(sign);
+            neighboursChanged = true;
             sign.RefreshContents();
         }
 
         public void Deregister(CompNameSign sign)
         {
             signs.Remove(sign);
+            neighboursChanged = true;
+        }
+
+        // Tells each sign how wide it may be between its neighbours (research R8).
+        private void FitNeighbours()
+        {
+            boards.Clear();
+            for (int i = 0; i < signs.Count; i++)
+            {
+                boards.Add(SignExtension.BoardRectFor(signs[i].parent));
+            }
+
+            for (int i = 0; i < signs.Count; i++)
+            {
+                float room = float.PositiveInfinity;
+                for (int j = 0; j < signs.Count; j++)
+                {
+                    if (i != j)
+                    {
+                        room = Mathf.Min(room, SignContents.RoomBetween(boards[i], boards[j]));
+                    }
+                }
+
+                signs[i].Contents.RoomTiles = room;
+            }
         }
 
         public override void MapComponentTick()
