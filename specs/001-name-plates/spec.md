@@ -29,12 +29,21 @@ Settled by the dev side while the tests were written:
 
 Settled by the dev side during the build (2026-12-22):
 
-- Q: Two wall signs hang back to back on the same piece of an up-down wall. Where do their boards go? → A: Each hangs out on its own side, half over the wall and half over the tile beside it, so the two never overlap. That tile stays free to build on and walk through (FR-004). Clicking the board is a click on the sign; clicking the rest of the tile selects what stands there, as FR-021 says. (After art round 1 this applies only while two signs share a wall piece; see below.)
+- Q: Two wall signs hang back to back on the same piece of an up-down wall. Where do their boards go? → A: Each hangs out on its own side, half over the wall and half over the tile beside it, so the two never overlap. That tile stays free to build on and walk through (FR-004). Clicking the board is a click on the sign; clicking the rest of the tile selects what stands there, as FR-021 says. (Replaced after art rounds 1 and 2; see below.)
 
-Art round 1 (2026-12-22). The customer asked that the sign sit on the wall and not reach down over the floor, and that the sign with the wall below it hang on chains like the others, without posts. Settled by the dev side from that:
+Art round 1 (2026-12-22). The customer asked that the sign sit on the wall and not reach down over the floor, and that the sign with the wall below it hang on chains like the others, without posts. Settled by the dev side from that (for up-down walls and the chains, replaced by art round 2 below):
 
 - Q: Where does a wall sign's board go? → A: Wholly on the wall piece it hangs from, on all four sides. The sign with the wall below it uses the same picture as the one with the wall above it.
 - Q: And when signs hang on both sides of the same wall piece? → A: Only then do they make room. On an up-down wall both hang out half a tile, each on its own side. On a left-right wall the one above moves up, partly over the tile behind the wall, and the other stays. When one of them is taken down, the other goes back onto the wall.
+
+Art round 2 (2026-12-22). The customer asked for a different wall sign on each kind of wall, which replaces round 1's position and chains. They approved the floor marking and the icons. Settled by the dev side from that (research R14):
+
+- Q: What does the sign on an up-down wall look like, and where is it? → A: It sticks out sideways from the wall under a wooden arm, over the tile beside the wall. Signs on both sides of one wall piece each hang over their own tile, so they never meet.
+- Q: What does the sign on a left-right wall look like? → A: A plain, wide plank flat on the wall, with no arm, chains or posts. With a sign on both sides of the same wall piece, the upper one still moves up.
+- Q: The customer accepts losing the free tile under the sign and the passion flames, if needed. Are they lost? → A: No, both stay. But on an up-down wall the board covers most of the tile beside the wall, so it hides much of anything placed there, and a click on the board is a click on the sign. Clicking the uncovered part of the tile, or dragging a box, still selects what stands there.
+- Q: What if a colonist walks under a sign on an up-down wall? → A: The writing fades while they are there, as on a floor marking, and clicking them selects them.
+- Q: The writing is often bigger than the board, and used to hide it behind a grey patch. Now that the plank is the whole sign, what happens? → A: The patch becomes the same wooden plank, stretched to fit, so a sign looks like a wooden sign at every zoom. The writing stays as big as it was.
+- Q: Two signs hang from facing walls over the same tile, in a passage one tile wide? → A: One moves up and the other down, so their boards don't overlap.
 
 Answered by the customer:
 
@@ -63,7 +72,7 @@ The player hangs a wooden sign on the workshop wall above a bench, picks their b
 
 1. **Given** a new colony with no research done, **When** the player opens the Furniture tab of the build menu, **Then** the name sign is available and costs 5 wood.
 2. **Given** a wall running left-right, **When** a name sign is built on it, **Then** the sign hangs on the wall with its board facing the player, and the tile beneath it is still free.
-3. **Given** a wall running up-down, **When** a name sign is built on either side of it, **Then** the sign hangs from that wall and its writing is upright and readable.
+3. **Given** a wall running up-down, **When** a name sign is built on either side of it, **Then** the sign hangs out from that wall under an arm, over the tile beside it, and its writing is upright and readable.
 4. **Given** a built wall sign, **When** the player orders a workbench on the tile beneath it, **Then** the workbench can be built there and the sign stays.
 5. **Given** a tile with no wall next to it, **When** the player tries to place a wall sign there, **Then** placement is refused with a reason.
 6. **Given** a blank sign, **When** the player clicks it, **Then** the sign itself is selected and offers a button to assign a colonist.
@@ -174,6 +183,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 
 **Clicking**
 
+- **Someone stands under a sign on an up-down wall**: clicking them selects them, and the writing fades while they are there.
 - **Someone or something is on a floor marking**: clicking a pawn or item selects that pawn or item, not the marking's colonist.
 - **Adding to a selection**: holding the game's add-to-selection key while clicking a sign adds its colonist to what is already selected.
 - **Quick double-click on a sign**: counts as one click, so the colonist is selected and not the sign.
@@ -212,7 +222,9 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 - **FR-001**: The mod MUST provide two buildable items, "name sign" (wall) and "name marking" (floor), both in the Furniture tab and both available with no research.
 - **FR-002**: A name sign MUST cost 5 wood and a name marking 2 wood.
 - **FR-003**: Wall signs MUST be buildable on walls running left-right and up-down, and on either side of a wall. Writing MUST always be upright and readable from the player's view.
-- **FR-004**: A wall sign MUST look like a small hanging wooden sign with a bracket arm and a board, and MUST leave the tile beneath it free to build on and walk through. Its board MUST sit on the wall and not reach over the floor, except while it shares its wall piece with another sign.
+- **FR-004**: A wall sign MUST be a small wooden sign and MUST leave the tile beneath it free to build on and walk through.
+  - On a left-right wall it MUST be a plain, wide plank flat on the wall that doesn't reach over the floor, except the upper one of two signs on the same wall piece.
+  - On an up-down wall its board MUST hang under an arm that sticks out from the wall, over the tile beside the wall and not over the wall.
 - **FR-005**: A floor marking MUST NOT block or slow movement, and MUST leave the floor beneath it as it was.
 - **FR-006**: A floor marking MUST have a visible outline that matches the tiles it covers, including while the player is placing a building.
 - **FR-007**: Finishing a building or flooring on any tile of a floor marking MUST remove the whole marking. Ordering or cancelling it MUST NOT.
@@ -238,7 +250,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 - **FR-018**: Clicking a sign whose colonist is on its map MUST select that colonist and MUST NOT move the camera.
 - **FR-019**: Clicking a sign whose colonist is already selected MUST select the sign itself, except that a quick double-click MUST count as one click.
 - **FR-020**: Clicking a grey sign MUST show a short note that the colonist is away and select the sign itself. Clicking a blank sign MUST select the sign itself.
-- **FR-021**: The mod MUST NOT change what clicking, selecting or building does for anything other than its own signs.
+- **FR-021**: The mod MUST NOT change what clicking, selecting or building does for anything other than its own signs. A sign's board counts as the sign, also where it hangs over a tile with something on it.
 
 **Quality**
 

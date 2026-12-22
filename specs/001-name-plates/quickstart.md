@@ -66,7 +66,8 @@ Expected: exit code 0, and no errors or warnings in the log from our mod.
 At camera sizes 11 and 24: the wall sign in each of the four directions; the marking on light, dark
 and patterned floor; for both, blank, name only, name with skill (no flame, one, two), dash, grey; all
 12 icons; a long name; three signs in a row, adjacent and spaced; two signs back to back on an up-down
-wall, with furniture under one, and on a left-right wall; a marking while a bench is being placed over
+wall, with furniture under one, and on a left-right wall; a pawn under a sign on an up-down wall; two
+signs over one tile, from facing walls; a marking while a bench is being placed over
 it. On granite walls with granite floor around them: a sign alone on each of the four sides, signs back
 to back on both walls, and blank signs on a left-right wall. Markings on eight floors in one scene
 (wood planks, red carpet, concrete, paved tile, marble, sandstone, sterile tile, metal tile).

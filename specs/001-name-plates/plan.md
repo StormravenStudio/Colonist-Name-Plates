@@ -117,3 +117,8 @@ Art can start as soon as tasks exist; the texture paths are in `contracts/defs-a
 ## Complexity Tracking
 
 *No entries: the Constitution Check found no violations.*
+
+## Changes after planning
+
+- 2026-12-22, art round 2: a different wall sign on each kind of wall (research R14, tasks T045b to
+  T045f). Same classes, defs and texture paths; no patches; the Constitution Check still passes.

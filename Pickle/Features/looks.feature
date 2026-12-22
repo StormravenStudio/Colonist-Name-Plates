@@ -5,7 +5,8 @@ Feature: Colonist Name Plates - look states
   them only put the sign in the state. See wall-sign.feature for the test map.
 
   Wall signs hang at (100, 109) on the left-right wall unless a scenario says otherwise; markings
-  lie at (100, 100). For wall signs the camera is on the wall piece, where the board is.
+  lie at (100, 100). The camera is where the board is: the wall piece on a left-right wall, the
+  sign's own tile on an up-down wall.
 
   Background:
     Given the master test save "nameplates-base" is up to date
@@ -50,7 +51,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall east of (124, 90)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (125, 90)
+    And I move the camera to (124, 90)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-direction-east-11"
@@ -63,7 +64,7 @@ Feature: Colonist Name Plates - look states
     Given a name sign "A" hangs on the wall west of (126, 90)
     And I assign "Ada" to sign "A"
     And I set sign "A" to show "Crafting"
-    And I move the camera to (125, 90)
+    And I move the camera to (126, 90)
     And I set the camera size to 11
     And the game runs for 5 ticks
     Then I take a screenshot "wall-direction-west-11"
@@ -105,7 +106,111 @@ Feature: Colonist Name Plates - look states
     Then I take a screenshot "wall-back-to-back-left-right-24"
 
   # ---------------------------------------------------------------------------------------------
-  # Stone walls with stone floor around them: is the board on the wall (FR-004)
+  # Up-down wall: the arm and the plank, and readability there (research R14). The east and west
+  # direction looks above are the name with a skill and two flames on each side.
+  # ---------------------------------------------------------------------------------------------
+
+  @looks @master-save
+  Scenario: Look - blank signs on either side of an up-down wall
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "up-down-blank-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "up-down-blank-24"
+
+  @looks @master-save
+  Scenario: Look - long names with a skill and two flames on an up-down wall
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea-Featherstonehaugh"
+    And a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Ada" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "up-down-long-names-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "up-down-long-names-24"
+
+  @looks @master-save
+  Scenario: Look - grey signs on either side of an up-down wall
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Ada" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And "Ada" leaves the map in a caravan
+    And the game runs for 60 ticks
+    Then sign "A" is grey
+    And sign "B" is grey
+    When I move the camera to (125, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "up-down-grey-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "up-down-grey-24"
+
+  # Bram stands under A; B on the far side stays clear, for comparison.
+  @looks @master-save
+  Scenario: Look - a pawn under a sign on an up-down wall
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Ada" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And the colonist "Bram" stands at (124, 90)
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then sign "A" is painted faded
+    And I take a screenshot "pawn-under-sign-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "pawn-under-sign-24"
+
+  @looks @master-save
+  Scenario: Look - two signs over one tile, from facing walls
+    Given a finished "Wall" is put at (123, 90)
+    And a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (124, 90)
+    And I move the camera to (124, 90)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "one-tile-two-signs-blank-11"
+    Given I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And the game runs for 5 ticks
+    Then I take a screenshot "one-tile-two-signs-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "one-tile-two-signs-24"
+
+  # Selection brackets go round the sign's own tile.
+  @looks @master-save
+  Scenario: Look - a selected sign on an up-down wall
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (124, 90)
+    And I set the camera size to 11
+    When I select sign "A"
+    And the game runs for 5 ticks
+    Then I take a screenshot "selected-up-down-sign"
+
+  # ---------------------------------------------------------------------------------------------
+  # Stone walls with stone floor around them: is each board where it belongs (FR-004)
   # ---------------------------------------------------------------------------------------------
 
   @looks @on-the-wall @master-save

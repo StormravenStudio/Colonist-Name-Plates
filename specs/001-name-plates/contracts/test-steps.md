@@ -44,6 +44,33 @@ Same approach as Animal Gacha Machine's master save.
 - `the board of sign {string} reaches past the tile (x, z)`: some of `BoardRect` is outside that
   tile's square
 
+**Art round 2 (T045b), new**
+
+- `I click the cell (x, z) off centre by ({int}, {int}) hundredths`: `SignClicks.Click` at the cell's
+  centre moved that many hundredths of a tile east and north (negative: west and south). Notes the
+  camera and keeps the result, as the other click steps do. No clamping or snapping to the cell centre
+- `the board of sign {string} spans {int} to {int} across and {int} to {int} up, in hundredths of a tile
+  from the centre of (x, z)`: `BoardRect` xMin, xMax, yMin, yMax minus the cell's centre, each within
+  0.02 of a tile of the number given (negative numbers must match)
+- `sign {string} draws its writing with no backing`, `sign {string} draws its writing on a {word}
+  backing` (`wood` or `grey`): wait some frames, then `DrawnContents.Backing` is exactly that. Fails
+  when the sign has nothing drawn, has no name drawn, or was last painted more than 2 frames ago
+  (`DrawnContents.Frame`)
+- `the writing on sign {string} starts at the top of its board`: wait some frames; freshness as above.
+  Project `BoardRect` to the screen (`MapToUIPosition`). First require `DrawnContents.Rect.height` to be
+  more than 3 pixels over the board's height (fail otherwise: the case isn't being tested), then
+  `Rect.yMin` is within 1.5 pixels of the board's top edge on screen
+- `the writing on sign {string} is centred on its board`: the same, but `Rect.center.y` is within 1.5
+  pixels of the board's centre on screen
+- `the writing on sign {string} is between {int} and {int} hundredths of a tile wide`: wait some frames;
+  freshness as above. `DrawnContents.Rect.width / Find.CameraDriver.CellSizePixels * 100` is in that
+  range, ends included
+- `the menu icon of def {string} is the texture {string}`: the def's `uiIcon` is the very texture
+  `ContentFinder<Texture2D>` returns for that path; fail when the path has no texture
+
+The existing `sign {string} is painted at full strength` / `painted faded` now also serve wall signs,
+and `a finished {string} is put at (x, z)` with `Wall` makes the facing wall of a one-tile passage.
+
 **Placing and building**
 
 - `a name sign {string} hangs on the wall {word} of (x, z)`: spawn, remember the letter

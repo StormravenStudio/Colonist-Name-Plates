@@ -60,8 +60,8 @@ Feature: Colonist Name Plates - the wall sign
     Then sign "A" is drawn with the texture "ColonistNamePlates/NameSign_east"
     And sign "B" is drawn with the texture "ColonistNamePlates/NameSign_west"
 
-  # Two signs sharing a piece of an up-down wall each hang out half a tile, on their own side, so
-  # they stay apart. A sign alone on its wall piece has its board on the wall (FR-004, below).
+  # On an up-down wall each board hangs under its arm over the sign's own tile, so signs on the two
+  # sides have the wall between them (research R14).
   @us1 @master-save
   Scenario: US1-3 - signs back to back on an up-down wall have separate boards and separate clicks
     Given a name sign "A" hangs on the wall east of (124, 90)
@@ -71,89 +71,174 @@ Feature: Colonist Name Plates - the wall sign
     And I move the camera to (125, 90)
     And I set the camera size to 11
     Then the boards of signs "A, B" do not overlap
+    When I click the cell (125, 90)
+    Then the click was left to the game
+    And nothing is selected
     When I click sign "A"
     Then only the colonist "Ada" is selected
     When I click sign "B"
     Then only the colonist "Bram" is selected
     And the camera has not moved or zoomed
 
-  # Alone on its wall piece the board is on the wall, not over the chair's tile: the board is the
-  # sign, and the sign's own tile is whatever stands there.
-  @us1 @fr-021 @master-save
-  Scenario: US1-3 - a chair under an east-facing sign keeps its tile and the board still selects
+  # The board covers the middle of the sign's own tile, so a click there is the sign, chair or not.
+  # What the board leaves free is the chair's: below it (more than 0.44 under the tile's centre),
+  # beside it on the wall's side (more than 0.42 towards the wall) and above it, under the arm (more
+  # than 0.22 over the centre).
+  @us1 @fr-004 @fr-021 @master-save
+  Scenario: US1-3 - a chair under a sign on an up-down wall: the board is the sign, the rest of the tile is the chair
     Given a name sign "A" hangs on the wall east of (124, 90)
     And I assign "Ada" to sign "A"
-    And a finished "DiningChair" is put at (124, 90)
+    Then the cell (124, 90) is standable with no added walking cost
+    And a "DiningChair" can be ordered at (124, 90)
+    Given a finished "DiningChair" is put at (124, 90)
     And I move the camera to (124, 90)
     And I set the camera size to 11
-    When I click the cell (124, 90)
+    Then the game would select the "DiningChair" first at (124, 90)
+    When I click the cell (124, 90) off centre by (0, -47) hundredths
     Then the click was left to the game
     And nothing is selected
-    And the game would select the "DiningChair" first at (124, 90)
-    When I click sign "A"
+    When I click the cell (124, 90) off centre by (46, 0) hundredths
+    Then the click was left to the game
+    And nothing is selected
+    When I click the cell (124, 90) off centre by (0, 36) hundredths
+    Then the click was left to the game
+    And nothing is selected
+    When I click the cell (124, 90)
     Then the click was taken by a sign
     And only the colonist "Ada" is selected
     And the camera has not moved or zoomed
     And the cell (124, 90) holds a "CNP_NameSign"
 
-  # Back to back, each board is partly over the tile beside the wall. The rest of that tile, its
-  # centre included, is still the chair's.
+  # The mirrored sign, with another on the far side of the wall.
   @us1 @fr-021 @master-save
-  Scenario: US1-3 - a chair under one of two back-to-back signs still gets a click at its tile's centre
+  Scenario: US1-3 - a chair under the mirrored sign of a back-to-back pair keeps the strip beside the board
     Given a name sign "A" hangs on the wall east of (124, 90)
     And a name sign "B" hangs on the wall west of (126, 90)
     And I assign "Ada" to sign "A"
     And I assign "Bram" to sign "B"
-    And a finished "DiningChair" is put at (124, 90)
+    And a finished "DiningChair" is put at (126, 90)
     And I move the camera to (125, 90)
     And I set the camera size to 11
-    Then the board of sign "A" reaches past the tile (125, 90)
-    When I click the cell (124, 90)
+    When I click the cell (126, 90) off centre by (-46, 0) hundredths
     Then the click was left to the game
     And nothing is selected
-    And the game would select the "DiningChair" first at (124, 90)
-    When I click sign "A"
+    When I click the cell (126, 90)
     Then the click was taken by a sign
-    And only the colonist "Ada" is selected
+    And only the colonist "Bram" is selected
     And the camera has not moved or zoomed
 
   # ---------------------------------------------------------------------------------------------
-  # Where the board sits (FR-004): on the wall, unless the sign shares its wall piece
+  # Someone under a sign
+  # ---------------------------------------------------------------------------------------------
+
+  # A is on the wall's left side, B on its right. Bram walks under one, then the other.
+  @us1 @edge @master-save
+  Scenario: Edge - a colonist under a sign on an up-down wall wins the click, and the writing fades while they are there
+    Given a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Cleo" to sign "B"
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    Then sign "A" is painted at full strength
+    And sign "B" is painted at full strength
+    When the colonist "Bram" stands at (124, 90)
+    Then sign "A" is painted faded
+    And sign "B" is painted at full strength
+    When I click sign "A"
+    Then the click was left to the game
+    And nothing is selected
+    When the colonist "Bram" stands at (126, 90)
+    Then sign "A" is painted at full strength
+    And sign "B" is painted faded
+    When the colonist "Bram" stands at (110, 90)
+    Then sign "B" is painted at full strength
+    When I click sign "A"
+    Then only the colonist "Ada" is selected
+
+  @us1 @edge @master-save
+  Scenario: Edge - a sign on a left-right wall does not fade while a colonist stands under it
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    And the colonist "Bram" stands at (100, 109)
+    Then sign "A" is painted at full strength
+
+  # ---------------------------------------------------------------------------------------------
+  # Where the board sits (FR-004): the board is 0.92 by 0.66 of a tile. Left-right wall: on the wall
+  # piece. Up-down wall: on the sign's own tile. Spans are research R14's.
   # ---------------------------------------------------------------------------------------------
 
   @us1 @fr-004 @master-save
   Scenario: FR-004 - alone, a sign with the wall above it on screen has its board wholly on the wall
     Given a name sign "A" hangs on the wall north of (100, 109)
     Then the board of sign "A" lies wholly on the tile (100, 110)
+    And the board of sign "A" spans -46 to 46 across and -44 to 22 up, in hundredths of a tile from the centre of (100, 110)
 
   @us1 @fr-004 @master-save
   Scenario: FR-004 - alone, a sign with the wall below it on screen has its board wholly on the wall
     Given a name sign "A" hangs on the wall south of (100, 111)
     Then the board of sign "A" lies wholly on the tile (100, 110)
+    And the board of sign "A" spans -46 to 46 across and -44 to 22 up, in hundredths of a tile from the centre of (100, 110)
 
   @us1 @fr-004 @master-save
-  Scenario: FR-004 - alone, a sign with the wall to its right has its board wholly on the wall
+  Scenario: FR-004 - a sign with the wall to its right has its board on its own tile, not over the wall
     Given a name sign "A" hangs on the wall east of (124, 90)
-    Then the board of sign "A" lies wholly on the tile (125, 90)
+    Then the board of sign "A" lies wholly on the tile (124, 90)
+    And the board of sign "A" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
 
   @us1 @fr-004 @master-save
-  Scenario: FR-004 - alone, a sign with the wall to its left has its board wholly on the wall
+  Scenario: FR-004 - a sign with the wall to its left has its board on its own tile, not over the wall
     Given a name sign "A" hangs on the wall west of (126, 90)
-    Then the board of sign "A" lies wholly on the tile (125, 90)
+    Then the board of sign "A" lies wholly on the tile (126, 90)
+    And the board of sign "A" spans -42 to 50 across and -44 to 22 up, in hundredths of a tile from the centre of (126, 90)
 
   @us1 @fr-004 @master-save
-  Scenario: FR-004 - on an up-down wall signs hang out only while they share the wall piece
+  Scenario: FR-004 - on an up-down wall nothing moves when a sign comes or goes on the other side
     Given a name sign "A" hangs on the wall east of (124, 90)
-    Then the board of sign "A" lies wholly on the tile (125, 90)
-    Given a name sign "B" hangs on the wall west of (126, 90)
-    Then the board of sign "A" reaches past the tile (125, 90)
-    And the board of sign "B" reaches past the tile (125, 90)
-    And the boards of signs "A, B" do not overlap
+    And a name sign "B" hangs on the wall west of (126, 90)
+    Then the board of sign "A" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
+    And the board of sign "B" spans -42 to 50 across and -44 to 22 up, in hundredths of a tile from the centre of (126, 90)
     When sign "B" is destroyed by damage
-    Then the board of sign "A" lies wholly on the tile (125, 90)
+    Then the board of sign "A" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
+
+  # A passage one tile wide: a second piece of wall at (123, 90), and a sign on each of the two walls,
+  # both on tile (124, 90). The sign with the wall to its right (A) moves up 0.35, the other down.
+  @us1 @fr-004 @edge @master-save
+  Scenario: Edge - two signs on one tile from facing walls move apart, keep their own clicks and move back
+    Given a finished "Wall" is put at (123, 90)
+    And a name sign "A" hangs on the wall east of (124, 90)
+    Then the board of sign "A" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
+    And a name sign can be placed on the wall west of (124, 90)
+    Given a name sign "B" hangs on the wall west of (124, 90)
+    Then the board of sign "A" spans -50 to 42 across and -9 to 57 up, in hundredths of a tile from the centre of (124, 90)
+    And the board of sign "B" spans -42 to 50 across and -79 to -13 up, in hundredths of a tile from the centre of (124, 90)
+    And the boards of signs "A, B" do not overlap
+    Given "Ada" has "Crafting" at level 14 with 2 flames
+    And "Bram" has "Cooking" at level 9 with 1 flames
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Cooking"
+    And I move the camera to (124, 90)
+    And I set the camera size to 24
+    Then the drawn contents of signs "A, B" do not overlap
+    Given I set the camera size to 11
+    Then the drawn contents of signs "A, B" do not overlap
+    When I click sign "A"
+    Then only the colonist "Ada" is selected
+    When I click sign "B"
+    Then only the colonist "Bram" is selected
+    And the camera has not moved or zoomed
+    When sign "B" is destroyed by damage
+    Then the board of sign "A" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
+    Given a name sign "C" hangs on the wall west of (124, 90)
+    When sign "A" is destroyed by damage
+    Then the board of sign "C" spans -42 to 50 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
 
   # A is the sign with the wall above it, B the one with the wall below it. B hangs first, so it has
-  # to move when A arrives.
+  # to move up (0.68) when A arrives.
   @us1 @fr-004 @master-save
   Scenario: FR-004 - on a left-right wall only the sign with the wall below it moves, and it moves back
     Given a name sign "B" hangs on the wall south of (100, 111)
@@ -163,8 +248,8 @@ Feature: Colonist Name Plates - the wall sign
     And I assign "Bram" to sign "B"
     And I move the camera to (100, 110)
     And I set the camera size to 11
-    Then the board of sign "A" lies wholly on the tile (100, 110)
-    And the board of sign "B" reaches past the tile (100, 110)
+    Then the board of sign "A" spans -46 to 46 across and -44 to 22 up, in hundredths of a tile from the centre of (100, 110)
+    And the board of sign "B" spans -46 to 46 across and 24 to 90 up, in hundredths of a tile from the centre of (100, 110)
     And the boards of signs "A, B" do not overlap
     When I click sign "A"
     Then only the colonist "Ada" is selected
@@ -172,26 +257,30 @@ Feature: Colonist Name Plates - the wall sign
     Then only the colonist "Bram" is selected
     And the camera has not moved or zoomed
     When sign "A" is destroyed by damage
-    Then the board of sign "B" lies wholly on the tile (100, 110)
+    Then the board of sign "B" spans -46 to 46 across and -44 to 22 up, in hundredths of a tile from the centre of (100, 110)
 
-  # A and B are back to back on the left-right wall, C and D on the up-down wall.
+  # A and B are back to back on the left-right wall, C and D on the up-down wall, E and F share tile
+  # (124, 95) from facing walls.
   @us1 @fr-004 @fr-022 @master-save
   Scenario: FR-004 - where the boards sit is the same after saving and loading
-    Given a name sign "A" hangs on the wall north of (100, 109)
+    Given a finished "Wall" is put at (123, 95)
+    And a name sign "A" hangs on the wall north of (100, 109)
     And a name sign "B" hangs on the wall south of (100, 111)
     And a name sign "C" hangs on the wall east of (124, 90)
     And a name sign "D" hangs on the wall west of (126, 90)
+    And a name sign "E" hangs on the wall east of (124, 95)
+    And a name sign "F" hangs on the wall west of (124, 95)
     When I save and reload the game
-    Then the board of sign "A" lies wholly on the tile (100, 110)
-    And the board of sign "B" reaches past the tile (100, 110)
-    And the boards of signs "A, B" do not overlap
-    And the board of sign "C" reaches past the tile (125, 90)
-    And the board of sign "D" reaches past the tile (125, 90)
-    And the boards of signs "C, D" do not overlap
+    Then the board of sign "A" spans -46 to 46 across and -44 to 22 up, in hundredths of a tile from the centre of (100, 110)
+    And the board of sign "B" spans -46 to 46 across and 24 to 90 up, in hundredths of a tile from the centre of (100, 110)
+    And the board of sign "C" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 90)
+    And the board of sign "D" spans -42 to 50 across and -44 to 22 up, in hundredths of a tile from the centre of (126, 90)
+    And the board of sign "E" spans -50 to 42 across and -9 to 57 up, in hundredths of a tile from the centre of (124, 95)
+    And the board of sign "F" spans -42 to 50 across and -79 to -13 up, in hundredths of a tile from the centre of (124, 95)
     When sign "A" is destroyed by damage
-    Then the board of sign "B" lies wholly on the tile (100, 110)
-    When sign "D" is destroyed by damage
-    Then the board of sign "C" lies wholly on the tile (125, 90)
+    Then the board of sign "B" spans -46 to 46 across and -44 to 22 up, in hundredths of a tile from the centre of (100, 110)
+    When sign "F" is destroyed by damage
+    Then the board of sign "E" spans -50 to 42 across and -44 to 22 up, in hundredths of a tile from the centre of (124, 95)
     And the master test save "nameplates-base" was not changed
 
   @us1 @master-save @slow @timeout:600
@@ -431,6 +520,78 @@ Feature: Colonist Name Plates - the wall sign
     And I set the camera size to 24
     When the game runs for 60 ticks
     Then sign "A" draws the name uncut
+
+  # ---------------------------------------------------------------------------------------------
+  # The writing and what is behind it (research R14)
+  # ---------------------------------------------------------------------------------------------
+
+  @us1 @edge @master-save
+  Scenario: Edge - a wall sign's writing gets a wooden backing only when it is bigger than the board
+    Given the colonist "Ada" is renamed with the nickname "Jo"
+    And the colonist "Bram" is renamed with the nickname "Al"
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall east of (124, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    Then sign "A" draws its writing with no backing
+    Given I move the camera to (124, 90)
+    Then sign "B" draws its writing with no backing
+    Given the colonist "Bram" is renamed with the nickname "Maximiliana-Bartholomea"
+    And the game runs for 60 ticks
+    Then sign "B" draws its writing on a wood backing
+    Given "Ada" has "Crafting" at level 14 with 2 flames
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 110)
+    And I set the camera size to 24
+    Then sign "A" draws its writing on a wood backing
+
+  @us3 @edge @master-save
+  Scenario: Edge - a marking's writing keeps the grey backing, and has none when it fits
+    Given a name marking "M" lies at (100, 100)
+    And I assign "Ada" to sign "M"
+    And I move the camera to (100, 100)
+    And I set the camera size to 11
+    Then sign "M" draws its writing with no backing
+    Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea-Featherstonehaugh"
+    And the game runs for 60 ticks
+    Then sign "M" draws its writing on a grey backing
+
+  # So that the arm above the board stays in sight.
+  @us1 @fr-003 @master-save
+  Scenario: US1-3 - on an up-down wall, writing taller than the board starts at the board's top edge
+    Given "Ada" has "Crafting" at level 14 with 2 flames
+    And "Bram" has "Crafting" at level 6 with 1 flames
+    And a name sign "A" hangs on the wall east of (124, 90)
+    And a name sign "B" hangs on the wall west of (126, 90)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (125, 90)
+    And I set the camera size to 11
+    Then the writing on sign "A" starts at the top of its board
+    And the writing on sign "B" starts at the top of its board
+    Given I set the camera size to 24
+    Then the writing on sign "A" starts at the top of its board
+    And the writing on sign "B" starts at the top of its board
+
+  @us1 @fr-003 @master-save
+  Scenario: US1-2 - on a left-right wall, writing taller than the board stays centred on it
+    Given "Ada" has "Crafting" at level 14 with 2 flames
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I set sign "A" to show "Crafting"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    Then the writing on sign "A" is centred on its board
+    Given I set the camera size to 24
+    Then the writing on sign "A" is centred on its board
+
+  @us1 @master-save
+  Scenario: US1-1 - the build menu shows the sign with the up-down wall's picture, arm and all
+    Then the menu icon of def "CNP_NameSign" is the texture "ColonistNamePlates/NameSign_east"
 
   @us1 @edge @master-save
   Scenario: Edge - the sign goes when the wall behind it is destroyed

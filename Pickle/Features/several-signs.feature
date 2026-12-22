@@ -55,10 +55,10 @@ Feature: Colonist Name Plates - several signs together
     Then the drawn contents of signs "A, B" do not overlap
     And the drawn contents of signs "M, N" do not overlap
 
-  # Back to back each hangs out half a tile, so their boards are one tile apart and they count as
-  # neighbours in one row (research R8's width rule, R13).
+  # Each board is on its own side of the wall, about 2.1 tiles from the other, so each name still has
+  # about the full two tiles (research R14). The names are far too long, so each fills what it has.
   @us5 @edge @master-save
-  Scenario: US5-1 - long names on signs back to back on an up-down wall never overlap
+  Scenario: US5-1 - long names on signs back to back on an up-down wall keep two tiles each and never overlap
     Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"
     And the colonist "Bram" is renamed with the nickname "Featherstonehaugh-Smythe"
     And a name sign "A" hangs on the wall east of (124, 90)
@@ -69,12 +69,16 @@ Feature: Colonist Name Plates - several signs together
     And I set the camera size to 24
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
+    And the writing on sign "A" is between 160 and 201 hundredths of a tile wide
+    And the writing on sign "B" is between 160 and 201 hundredths of a tile wide
     Given I set the camera size to 11
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
+    And the writing on sign "A" is between 160 and 201 hundredths of a tile wide
+    And the writing on sign "B" is between 160 and 201 hundredths of a tile wide
 
   # Regression (code review): on a left-right wall the two signs stand two tiles apart, but their
-  # boards are only about 0.6 of a tile apart in height (research R13), and at the starting zoom a
+  # boards are only about 0.7 of a tile apart in height (research R14), and at the starting zoom a
   # name with a skill is taller than a tile (research R8, above and below).
   @us5 @edge @master-save
   Scenario: US5-1 - signs back to back on a left-right wall never write over each other

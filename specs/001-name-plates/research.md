@@ -33,7 +33,7 @@ boards had 0.66 of a tile in common. Signs back to back on a left-right wall had
 common with the picture moved 0.9; code review (2026-12-22) changed north and south to 0.87, which
 leaves their boards just apart. Their writing is taller than the boards and is moved apart (R8).
 
-**Superseded by R13** for a sign alone on its wall piece; still the rule for two on an up-down wall.
+**Superseded by R14.**
 
 **Decision** (2026-12-22): east and west pictures move only 0.5 of a tile, so the sign hangs out from
 the wall on its own side, as its bracket art shows. The boards then span x 124.57 to 125.43 and 125.57
@@ -98,8 +98,9 @@ targeter is busy.
 
 **Decision**: test the pointer against the drawn board, not only the tile.
 
-A wall attachment occupies the tile in front of the wall but is drawn on the wall (R13). Going by tiles alone, clicking the visible board could select
-the wall.
+A wall attachment occupies the tile in front of the wall. On a left-right wall it is drawn on the wall,
+so going by tiles alone, clicking the visible board could select the wall. On an up-down wall it hangs
+over its own tile (R14).
 
 - **Wall sign**: the pointer is on the board's rectangle. Its own tile also counts when nothing else
   selectable is there.
@@ -204,7 +205,8 @@ This is the main design risk. The game starts at camera size 24. On a 1080-pixel
 can't be read.
 
 **Decision**: text scales with zoom but never goes below 10 pixels. When the name no longer fits the
-board, the contents may grow past it, on a dark backing like the one under pawn names, up to:
+board, the contents may grow past it, on a backing of their own (dark like the one under pawn names for
+a marking, wooden for a wall sign, R14), up to:
 
 - two tiles in total for a wall sign and three for a marking; and
 - half the gap to the nearest sign in the same row on each side, so neighbours never overlap. The gap
@@ -273,6 +275,8 @@ the plan is updated first.
 
 ## R13. Where the board sits (art round 1, 2026-12-22)
 
+**Replaced by R14**, except the rule for north and south signs on the same wall piece.
+
 The customer wants the board on the wall, not over the floor. A look at the game showed two causes: the
 round 1 mock-up drew the sign half a tile too low, and in game the board also reached about 0.1 of a
 tile over the floor, because the def's board rectangle was about 0.06 of a tile higher than the painted
@@ -302,6 +306,61 @@ within that tile. Positions below are the picture's centre from the wall piece's
 - Always half out on up-down walls, as before: the board is over the floor, which the customer doesn't want.
 - Fixed positions, all on the wall: two signs on the same piece cover each other.
 - Refusing the second sign: breaks "either side of a wall".
+
+## R14. Two kinds of wall sign (art round 2, 2026-12-22)
+
+The customer wants the sign on an up-down wall to stick out sideways under an arm, and the one on a
+left-right wall to be a plain wide plank. This **replaces R13**, except for the rule for north and south
+signs on the same wall piece.
+
+**Decision**: all four pictures are square, 1.25 tiles across (`drawSize` 1.25), and show the same
+plank, 0.92 by 0.66 of a tile. Only its place in the picture and the arm differ. In tiles:
+
+| Sign | Picture's centre | Board's centre in the picture | Where the board ends up |
+|---|---|---|---|
+| wall above (north) | wall piece (0, 0) | (0, -0.11) | on the wall piece, z -0.44 to 0.22 |
+| wall below (south) | wall piece (0, 0); (0, 0.68) when a north sign is opposite | (0, -0.11) | the same, or just above the north board |
+| wall right (east) | own tile (0.06, 0) | (-0.10, -0.11) | on its own tile, x -0.50 to 0.42 |
+| wall left (west) | own tile (-0.06, 0) | (0.10, -0.11) | mirrored |
+
+- **Arm** (east; west is mirrored): from x -0.50 to 0.66, so it ends 0.16 of a tile over the wall, z
+  0.36 to 0.48, with two short hangers down to the board.
+- **Signs on both sides of an up-down wall** have board centres about 2.1 tiles apart. Nothing moves, and
+  each still gets the full two tiles for its writing. `SideSharedShiftTiles` goes. R13's known limit on
+  wall corners goes too, since only north and south boards are on the wall.
+- **East and west signs on one tile** (a passage one tile wide): the east one moves up 0.35 and the west
+  one down 0.35. That the game allows two attachments on one tile is assumed (**check in game**). The register works this out by the sign's own tile, as it does north and south by wall
+  piece. Known limit: the lower one's arm crosses the upper board, and signs on the next tiles along may
+  touch them.
+- **Clicks**: unchanged code. The board is the sign, and now covers its own tile's centre. The rest of the
+  tile, under and beside the arm included, goes to what stands there, or to the sign when nothing does.
+  With two signs on one tile, that empty part may give either. A pawn within 0.4 of a tile still wins.
+- **Pawn on the tile**: an east or west sign's contents fade to 30%, with the marking's rule.
+- **Selection brackets** go round the wall piece for north and south, and round the sign's own tile for
+  east and west.
+- **Menu icon**: `NameSign_east`, as the plank alone doesn't read as a sign.
+
+**Writing.** Font sizes, the 10-pixel minimum, the width limits, flames and cutting (R8) don't change, so
+an up-down sign should read as well as a left-right one (**check in game**). Two changes:
+
+1. *Wooden plate.* With a skill, the writing is bigger than the board even fully zoomed in (roughly 60 by
+   36 pixels against 45 by 32, an estimate), so R8's grey backing would hide a plain plank completely. A
+   wall sign's backing is now the plank itself: the board's part of the sign's own texture, stretched over
+   the contents' rectangle (`GUI.DrawTextureWithTexCoords`, or the game's equivalent if the 1.7 engine
+   lacks it; **check in game**). No extra texture. Its place comes from the def's board rectangle and
+   `drawSize`. It is opaque, apart from the pawn fade. Markings keep the grey backing. The art must be
+   dark and even enough for white text: contrast at least 4.5 to 1 against the plank's average colour.
+2. *East and west writing starts at the board's top edge* and grows downwards when it is taller than the
+   board, so the arm stays visible. Writing no taller than the board stays centred. `SignStacking` gets the rectangles with this already applied. North
+   and south stay centred.
+
+**Alternatives considered**
+- Smaller writing that fits the board: near the 10-pixel minimum when fully zoomed in, and still too wide
+  at the starting zoom. The customer's concern is whether it can be read.
+- Losing the flames or the free tile, which the customer allows: neither makes the name easier to read.
+- A plank wider than a tile on left-right walls: it would overlap signs on adjacent tiles.
+- Signs on left-right walls only, the customer's fallback: not needed unless the game pictures show that
+  up-down signs can't be read.
 
 ## R12. Testing
 
