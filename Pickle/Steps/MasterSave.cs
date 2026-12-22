@@ -143,11 +143,7 @@ namespace ColonistNamePlates.Steps
                 }
                 else
                 {
-                    problems.AddRange(await OnMain(() =>
-                    {
-                        MasterBuild.QuietTheGame();
-                        return MasterBuild.CheckMap(Find.CurrentMap);
-                    }));
+                    problems.AddRange(await OnMain(() => MasterBuild.CheckMap(Find.CurrentMap)));
                 }
             }
             finally
@@ -178,7 +174,8 @@ namespace ColonistNamePlates.Steps
             return null;
         }
 
-        /// <summary>Loads a save from the save list. Null on success, otherwise what went wrong.</summary>
+        /// <summary>Loads a save from the save list and leaves the game paused and quiet. Null on
+        /// success, otherwise what went wrong.</summary>
         public static async Task<string> LoadSave(PickleContext ctx, string saveName)
         {
             Game before = await OnMain(() =>
@@ -200,7 +197,7 @@ namespace ColonistNamePlates.Steps
             }
 
             await ctx.WaitFrames(10);
-            await OnMain(MasterBuild.CloseDialogs);
+            await MasterBuild.QuietWhenInControl(ctx);
             return null;
         }
 

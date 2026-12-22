@@ -81,20 +81,23 @@ namespace ColonistNamePlates.Steps
         }
 
         [Given("the loaded map matches the master test map definition", TimeoutSeconds = 60)]
-        public Task LoadedMapMatches(PickleContext ctx)
+        public async Task LoadedMapMatches(PickleContext ctx)
         {
-            return OnMain(() =>
+            await OnMain(() =>
             {
                 bool wasCapturing = LogCapture.IsCapturing;
                 List<LogLine> logged = LogCapture.Stop();
                 ctx.Require(wasCapturing, "the master load's log was not being captured; run 'the master test save ... is up to date' just before loading it");
                 List<string> failing = LogRule.Check(ctx, "master-load", logged);
                 ctx.Require(failing.Count == 0, "loading the master test save logged errors or warnings:\n" + string.Join("\n", failing.Take(20)));
+            });
 
-                Map map = RequireMap(ctx);
-                // The storyteller's comps come back on every load.
-                MasterBuild.QuietTheGame();
-                List<string> problems = MasterBuild.CheckMap(map);
+            // The storyteller's comps come back on every load.
+            await MasterBuild.QuietWhenInControl(ctx);
+
+            await OnMain(() =>
+            {
+                List<string> problems = MasterBuild.CheckMap(RequireMap(ctx));
                 ctx.Require(problems.Count == 0, "the loaded map does not match the master test map definition:\n" + string.Join("\n", problems));
             });
         }
@@ -162,8 +165,6 @@ namespace ColonistNamePlates.Steps
             {
                 MasterSave.DeleteIfExists(path);
             }
-
-            await OnMain(MasterBuild.QuietTheGame);
         }
 
         /// <summary>Runs the game for real ticks, paused or not, letting frames draw between chunks.</summary>

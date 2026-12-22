@@ -21,6 +21,7 @@ namespace ColonistNamePlates.Steps
     {
         private const double MenuTimeoutSeconds = 120;
         private const double GenerationTimeoutSeconds = 270;
+        private const double ControlTimeoutSeconds = 30;
         private const int ColonistTries = 500;
 
         private static volatile string generationError;
@@ -71,17 +72,17 @@ namespace ColonistNamePlates.Steps
             {
                 ctx.Require(Find.World.info.seedString == MasterMap.WorldSeedString,
                     $"building the master: the world has seed \"{Find.World.info.seedString}\", not \"{MasterMap.WorldSeedString}\"");
-                QuietTheGame();
             });
+            await QuietWhenInControl(ctx);
 
             // Let the drop pods land first, so nothing arrives after the map has been shaped.
             await RunUntilColonistsLanded(ctx);
 
             await OnMain(() => ShapeTheMap(ctx));
             await ctx.WaitFrames(5);
+            await QuietWhenInControl(ctx);
             await OnMain(() =>
             {
-                QuietTheGame();
                 List<string> problems = CheckMap(Find.CurrentMap);
                 ctx.Require(problems.Count == 0, "building the master: the built map does not match the definition:\n" + string.Join("\n", problems.Take(40)));
             });
@@ -312,8 +313,34 @@ namespace ColonistNamePlates.Steps
             }
         }
 
-        /// <summary>Pauses, stops incidents and wildlife, and closes dialogs.</summary>
-        public static void QuietTheGame()
+        /// <summary>
+        /// Waits until the player has control, then pauses, stops incidents and wildlife, and closes
+        /// dialogs. After a load the screen fades in, and until it has, the game silently ignores a
+        /// pause request. The fade is queued as a long event of its own and doesn't count as fading
+        /// while that event waits, so both have to be over.
+        /// </summary>
+        public static async Task QuietWhenInControl(PickleContext ctx)
+        {
+            bool quieted = await PollUntil(ctx, () =>
+            {
+                if (LongEventHandler.AnyEventNowOrWaiting || Current.ProgramState != ProgramState.Playing
+                    || Find.CurrentMap == null || !Current.Game.PlayerHasControl)
+                {
+                    return false;
+                }
+
+                // In the same main-thread callback, so nothing can take control away in between.
+                QuietTheGame();
+                return true;
+            }, ControlTimeoutSeconds, framesBetween: 2);
+            if (!quieted)
+            {
+                ctx.Require(false, $"the game could not be paused: the player did not get control within {ControlTimeoutSeconds} seconds: "
+                    + await OnMain(DescribeGameState));
+            }
+        }
+
+        private static void QuietTheGame()
         {
             TurnOffWildlife();
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
@@ -484,7 +511,7 @@ namespace ColonistNamePlates.Steps
         public static string DescribeGameState()
         {
             return $"program state {Current.ProgramState}, game {(Current.Game == null ? "none" : "exists")}, "
-                + $"long event running or waiting {LongEventHandler.AnyEventNowOrWaiting}";
+                + $"long event running or waiting {LongEventHandler.AnyEventNowOrWaiting}, screen fading {ScreenFader.IsFading()}";
         }
     }
 }
