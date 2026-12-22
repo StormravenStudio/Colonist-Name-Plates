@@ -88,6 +88,22 @@ Feature: Colonist Name Plates - look states
     And the game runs for 5 ticks
     Then I take a screenshot "wall-back-to-back-24"
 
+  @looks @master-save
+  Scenario: Look - wall signs back to back on a left-right wall, writing above and below
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall south of (100, 111)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Crafting"
+    And I move the camera to (100, 110)
+    And I set the camera size to 11
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-back-to-back-left-right-11"
+    When I set the camera size to 24
+    And the game runs for 5 ticks
+    Then I take a screenshot "wall-back-to-back-left-right-24"
+
   # ---------------------------------------------------------------------------------------------
   # Marking on light, dark and patterned floor
   # ---------------------------------------------------------------------------------------------

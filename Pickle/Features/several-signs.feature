@@ -72,6 +72,28 @@ Feature: Colonist Name Plates - several signs together
     And the game runs for 60 ticks
     Then the drawn contents of signs "A, B" do not overlap
 
+  # Regression (code review): on a left-right wall the two signs are two tiles apart up and down,
+  # and at the starting zoom a name with a skill is taller than a tile (research R8, above and below).
+  @us5 @edge @master-save
+  Scenario: US5-1 - signs back to back on a left-right wall never write over each other
+    Given "Ada" has "Crafting" at level 14 with 2 flames
+    And "Bram" has "Cooking" at level 9 with 1 flames
+    And a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall south of (100, 111)
+    And I assign "Ada" to sign "A"
+    And I assign "Bram" to sign "B"
+    And I set sign "A" to show "Crafting"
+    And I set sign "B" to show "Cooking"
+    And I move the camera to (100, 110)
+    And I set the camera size to 24
+    And the game runs for 60 ticks
+    Then the boards of signs "A, B" do not overlap
+    And the drawn contents of signs "A, B" do not overlap
+    Given I set the camera size to 11
+    And the game runs for 60 ticks
+    Then the boards of signs "A, B" do not overlap
+    And the drawn contents of signs "A, B" do not overlap
+
   @us5 @edge @master-save
   Scenario: US5-1 - a wall sign widens again when the sign beside it is taken away
     Given the colonist "Ada" is renamed with the nickname "Maximiliana-Bartholomea"

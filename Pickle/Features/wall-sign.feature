@@ -242,6 +242,29 @@ Feature: Colonist Name Plates - the wall sign
     Then only the colonist "Ada" is selected
     And the camera has not moved or zoomed
 
+  # Regression (code review): the mouse-down that follows a click is used up once, and only for the
+  # sign that was just clicked.
+  @us1 @edge @master-save
+  Scenario: Edge - only the second click of a double-click is used up
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And I assign "Ada" to sign "A"
+    And I move the camera to (100, 109)
+    And I set the camera size to 11
+    When I click sign "A"
+    Then a second quick click on sign "A" is used up
+    And a second quick click on sign "A" is left to the game
+    And only the colonist "Ada" is selected
+
+  @us1 @edge @master-save
+  Scenario: Edge - a quick click on a sign that was not just clicked is left to the game
+    Given a name sign "A" hangs on the wall north of (100, 109)
+    And a name sign "B" hangs on the wall north of (103, 109)
+    And I assign "Ada" to sign "A"
+    And I move the camera to (101, 109)
+    And I set the camera size to 11
+    When I click sign "A"
+    Then a second quick click on sign "B" is left to the game
+
   @us1 @edge @master-save
   Scenario: Edge - add-to-selection adds the sign's colonist to what is selected
     Given a name sign "A" hangs on the wall north of (100, 109)

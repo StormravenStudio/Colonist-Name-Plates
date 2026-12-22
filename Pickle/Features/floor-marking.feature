@@ -66,6 +66,15 @@ Feature: Colonist Name Plates - the floor marking
     Given the floor from (100, 100) to (101, 100) is "WaterDeep"
     Then a name marking cannot be placed at (100, 100), and a reason is given
 
+  # Regression (code review): a gravship that lands turned also turns what it carries, rotatable or
+  # not. The marking goes back to two wide and one high (research R8, turned marking).
+  @us3 @edge @master-save
+  Scenario: Edge - a marking set down turned is laid two wide again
+    When a name marking "M" is set down turned east at (100, 100)
+    Then the cell (100, 100) holds a "CNP_NameMarking"
+    And the cell (101, 100) holds a "CNP_NameMarking"
+    And the cell (100, 99) holds no "CNP_NameMarking"
+
   # ---------------------------------------------------------------------------------------------
   # Walking over it
   # ---------------------------------------------------------------------------------------------
