@@ -10,6 +10,19 @@
 
 In this document, "sign" means either version. "Wall sign" and "floor marking" mean that version only. "Colonist" includes slaves unless it says otherwise.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Settled by the dev side:
+
+- Q: What does a quick double-click on a sign do, since a second click selects the sign itself? → A: It counts as one click: the colonist is selected and the sign is not.
+- Q: What does dragging a selection box over signs do? → A: Whatever the game normally does with a box; it never selects a sign's colonist through the sign.
+- Q: Does an away colonist's sign react if they die or are lost while away? → A: Yes, it goes blank, the same as at home.
+- Q: Can babies and children of the colony be assigned? → A: Yes, they are colonists; a skill they can't do shows a dash.
+
+Waiting for the customer (questions 8 and 9 in the idea's `questions.md`): how to reach a sign that already has a colonist, and the size of the floor marking. The defaults under Assumptions apply until she answers.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hang a sign, assign a colonist, click to select them (Priority: P1)
@@ -137,6 +150,8 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 
 - **Someone or something is on a floor marking**: clicking a pawn or item selects that pawn or item, not the marking's colonist.
 - **Adding to a selection**: holding the game's add-to-selection key while clicking a sign adds its colonist to what is already selected.
+- **Quick double-click on a sign**: counts as one click, so the colonist is selected and not the sign.
+- **Dragging a selection box over signs**: works as the game normally does and never selects a colonist through their sign.
 - **Another action is in progress**: when the player is placing a building, picking a target or giving an order, a click on a sign does what it would have done without the sign.
 - **The colonist is on the map but inside something** (a cryptosleep casket, for example): the sign is not grey, and clicking it selects whatever holds them, as the colonist bar does.
 
@@ -145,6 +160,8 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 - **A slave is freed, or a colonist is enslaved by the colony**: the assignment stays.
 - **A temporary colonist** (a quest guest under the player's control): can be assigned; the sign goes blank when they leave.
 - **A colonist away on a quest who will come back**: counts as away, so the sign is grey, not blank.
+- **A colonist dies or is lost while away**: their grey sign goes blank.
+- **Babies and children of the colony**: can be assigned like anyone else; a skill they can't do shows a dash.
 - **A dead colonist is resurrected, or a lost one returns**: the sign stays blank until reassigned.
 
 **The floor marking**
@@ -193,7 +210,7 @@ Three crafters each have a sign on the workshop wall, the cook has one in the ki
 **Clicking**
 
 - **FR-018**: Clicking a sign whose colonist is on its map MUST select that colonist and MUST NOT move the camera.
-- **FR-019**: Clicking a sign whose colonist is already selected MUST select the sign itself.
+- **FR-019**: Clicking a sign whose colonist is already selected MUST select the sign itself, except that a quick double-click MUST count as one click.
 - **FR-020**: Clicking a grey sign MUST show a short note that the colonist is away and select the sign itself. Clicking a blank sign MUST select the sign itself.
 - **FR-021**: The mod MUST NOT change what clicking, selecting or building does for anything other than its own signs.
 
